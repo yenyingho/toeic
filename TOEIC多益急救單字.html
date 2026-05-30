@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新制多益急救單字 — 記憶訓練</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --card-bg: #1e2130;
+  --border: #2d3148;
+  --accent: #6c63ff;
+  --accent2: #ff6584;
+  --green: #43e97b;
+  --red: #ff6b6b;
+  --yellow: #ffd93d;
+  --text: #e8eaf6;
+  --text-dim: #8b90b8;
+  --noun-color: #4ecdc4;
+  --adj-color: #f7b731;
+  --verb-color: #fc5c65;
+  --adv-color: #a29bfe;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 8px; }
+.logo { font-size: 18px; font-weight: 700; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.header-stats { display: flex; gap: 16px; font-size: 13px; color: var(--text-dim); align-items: center; }
+.header-stats span b { color: var(--text); }
+
+.tabs { display: flex; gap: 6px; padding: 16px 20px 8px; overflow-x: auto; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--text-dim); cursor: pointer; font-size: 13px; white-space: nowrap; transition: all .2s; }
+.tab:hover { border-color: var(--accent); color: var(--text); }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tab[data-cat="noun"].active { background: var(--noun-color); border-color: var(--noun-color); }
+.tab[data-cat="adj"].active { background: var(--adj-color); border-color: var(--adj-color); color: #000; }
+.tab[data-cat="verb"].active { background: var(--verb-color); border-color: var(--verb-color); }
+.tab[data-cat="adv"].active { background: var(--adv-color); border-color: var(--adv-color); }
+
+.controls { display: flex; gap: 10px; padding: 8px 20px 16px; flex-wrap: wrap; align-items: center; }
+.btn { padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); cursor: pointer; font-size: 13px; transition: all .2s; display: flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); color: var(--text); }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-start { background: linear-gradient(135deg, var(--accent), #8a84ff); border: none; color: #fff; font-weight: 700; font-size: 15px; padding: 10px 28px; margin-left: auto; border-radius: 12px; }
+.btn-start:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,.4); }
+
+.progress-wrap { padding: 0 20px 6px; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 4px; transition: width .4s ease; }
+
+/* ── Study area ── */
+#study-area { display: none; flex-direction: column; align-items: center; padding: 20px; gap: 20px; }
+#study-area.visible { display: flex; }
+.card-counter { font-size: 14px; color: var(--text-dim); }
+.card-counter b { color: var(--text); }
+
+.flip-wrap { width: 100%; max-width: 520px; perspective: 1200px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; min-height: 290px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,2,.6,1); }
+.flip-inner.flipped { transform: rotateY(180deg); }
+.card-face { position: absolute; width: 100%; min-height: 290px; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 28px; gap: 10px; }
+.card-front { background: var(--card-bg); }
+.card-back { background: var(--surface); transform: rotateY(180deg); justify-content: flex-start; align-items: flex-start; }
+
+.word-type-badge { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; letter-spacing: .5px; text-transform: uppercase; }
+.badge-noun { background: rgba(78,205,196,.15); color: var(--noun-color); }
+.badge-adj { background: rgba(247,183,49,.15); color: var(--adj-color); }
+.badge-verb { background: rgba(252,92,101,.15); color: var(--verb-color); }
+.badge-adv { background: rgba(162,155,254,.15); color: var(--adv-color); }
+
+.card-word { font-size: 38px; font-weight: 800; letter-spacing: -.5px; text-align: center; }
+.card-word.zh { font-size: 28px; letter-spacing: 1px; }
+
+/* Phonetic + speak button */
+.phonetic-row { display: flex; align-items: center; gap: 10px; }
+.phonetic { font-size: 15px; color: var(--text-dim); font-style: italic; letter-spacing: .3px; }
+.speak-btn { background: none; border: 1px solid var(--border); border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 17px; transition: all .2s; color: var(--accent); flex-shrink: 0; }
+.speak-btn:hover { background: rgba(108,99,255,.15); border-color: var(--accent); transform: scale(1.1); }
+.speak-btn.speaking { animation: pulse 0.5s infinite alternate; border-color: var(--accent); background: rgba(108,99,255,.15); }
+@keyframes pulse { from { opacity:1; transform:scale(1); } to { opacity:.5; transform:scale(0.92); } }
+
+.card-hint { font-size: 13px; color: var(--text-dim); text-align: center; }
+.tap-hint { font-size: 12px; color: var(--text-dim); display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+
+/* Back card */
+.back-meaning { font-size: 26px; font-weight: 700; color: var(--green); }
+.back-word-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.back-word { font-size: 18px; font-weight: 700; color: var(--accent); }
+.back-phonetic { font-size: 13px; color: var(--text-dim); font-style: italic; }
+.back-speak { background: none; border: 1px solid var(--border); border-radius: 50%; width: 28px; height: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--accent); transition: all .2s; }
+.back-speak:hover { background: rgba(108,99,255,.15); border-color: var(--accent); }
+.back-speak.speaking { animation: pulse 0.5s infinite alternate; }
+.divider { width: 40px; height: 2px; background: var(--border); border-radius: 2px; margin: 2px 0; }
+.colloc-label { font-size: 11px; color: var(--text-dim); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.colloc-en { font-size: 15px; color: var(--yellow); font-style: italic; }
+.colloc-zh { font-size: 14px; color: var(--text-dim); }
+
+.rating-btns { display: flex; gap: 14px; width: 100%; max-width: 520px; }
+.btn-rate { flex: 1; padding: 14px; border-radius: 14px; border: none; cursor: pointer; font-size: 16px; font-weight: 700; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.btn-rate span { font-size: 11px; font-weight: 400; opacity: .8; }
+.btn-easy { background: linear-gradient(135deg, #43e97b, #38f9d7); color: #003d1c; }
+.btn-easy:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(67,233,123,.4); }
+.btn-hard { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: #fff; }
+.btn-hard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,107,.4); }
+.rating-btns.hidden { opacity: 0; pointer-events: none; }
+
+.kbd-hint { font-size: 12px; color: var(--text-dim); text-align: center; }
+.kbd { background: var(--border); border-radius: 5px; padding: 2px 7px; font-size: 11px; color: var(--text); }
+
+/* auto-speak toggle */
+.auto-speak-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+.toggle { position: relative; width: 38px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 22px; cursor: pointer; transition: .3s; }
+.toggle-slider:before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .3s; }
+input:checked + .toggle-slider { background: var(--accent); }
+input:checked + .toggle-slider:before { transform: translateX(16px); }
+
+/* ── Home / word list ── */
+#home-area { padding: 16px 20px 40px; }
+.list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.word-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; transition: all .2s; }
+.word-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.word-card.known { border-color: rgba(67,233,123,.3); }
+.wc-num { font-size: 11px; color: var(--text-dim); min-width: 22px; margin-top: 2px; }
+.wc-body { flex: 1; min-width: 0; }
+.wc-en-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wc-en { font-size: 16px; font-weight: 700; }
+.wc-phonetic { font-size: 12px; color: var(--text-dim); font-style: italic; }
+.wc-zh { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+.wc-colloc { font-size: 12px; color: var(--text-dim); margin-top: 5px; font-style: italic; }
+.wc-colloc b { color: var(--yellow); font-style: normal; }
+.wc-speak { background: none; border: 1px solid var(--border); border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; transition: all .2s; color: var(--accent); }
+.wc-speak:hover { background: rgba(108,99,255,.15); border-color: var(--accent); }
+.wc-speak.speaking { animation: pulse 0.5s infinite alternate; border-color: var(--accent); }
+.known-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; margin-top: 8px; }
+
+/* ── Complete ── */
+#complete-area { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; gap: 24px; text-align: center; }
+#complete-area.visible { display: flex; }
+.complete-emoji { font-size: 64px; }
+.complete-title { font-size: 28px; font-weight: 800; }
+.complete-stats { display: flex; gap: 30px; }
+.cstat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cstat-num { font-size: 36px; font-weight: 800; }
+.cstat-label { font-size: 13px; color: var(--text-dim); }
+.btn-restart { padding: 14px 36px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--accent), #8a84ff); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.btn-restart:hover { opacity: .9; transform: translateY(-1px); }
+
+.section-header { font-size: 13px; color: var(--text-dim); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 14px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.section-header .count { background: var(--border); border-radius: 10px; padding: 2px 10px; font-size: 12px; }
+
+@media (max-width: 520px) {
+  .card-word { font-size: 28px; }
+  .back-meaning { font-size: 20px; }
+  .list-grid { grid-template-columns: 1fr; }
+  .complete-stats { gap: 16px; }
+  .cstat-num { font-size: 26px; }
+}
+
+/* ── Quiz Mode ── */
+#quiz-area { display: none; padding: 20px; max-width: 640px; margin: 0 auto; }
+#quiz-area.visible { display: block; }
+
+.quiz-setup-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.quiz-setup-title { font-size: 20px; font-weight: 800; }
+.quiz-setup-title small { font-size: 13px; color: var(--text-dim); font-weight: 400; display: block; margin-top: 3px; }
+.setup-group { display: flex; flex-direction: column; gap: 8px; }
+.setup-label { font-size: 12px; color: var(--text-dim); font-weight: 600; letter-spacing: .8px; text-transform: uppercase; }
+.setup-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.setup-opt { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); cursor: pointer; font-size: 13px; transition: all .2s; }
+.setup-opt:hover { border-color: var(--accent); color: var(--text); }
+.setup-opt.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn-quiz-start { width: 100%; padding: 15px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--accent), #8a84ff); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+.btn-quiz-start:hover { opacity: .9; transform: translateY(-1px); }
+
+/* Question screen */
+.quiz-q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.quiz-q-num { font-size: 14px; color: var(--text-dim); }
+.quiz-q-type { font-size: 12px; color: var(--accent); font-weight: 600; background: rgba(108,99,255,.12); padding: 4px 10px; border-radius: 10px; }
+.quiz-progress-bar { height: 4px; background: var(--border); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 4px; transition: width .4s; }
+.quiz-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 28px; margin-bottom: 16px; }
+.quiz-sentence { font-size: 17px; line-height: 1.7; color: var(--text); }
+.quiz-sentence b { color: var(--yellow); font-size: 22px; letter-spacing: 2px; }
+.quiz-word-display { font-size: 32px; font-weight: 800; text-align: center; padding: 16px 0 4px; }
+.quiz-word-display.zh { font-size: 24px; }
+.quiz-ipa { font-size: 14px; color: var(--text-dim); font-style: italic; text-align: center; }
+.quiz-hint { font-size: 13px; color: var(--text-dim); margin-top: 8px; }
+
+.quiz-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.quiz-choice { padding: 14px 18px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 15px; transition: all .2s; display: flex; align-items: center; gap: 12px; text-align: left; }
+.quiz-choice:hover:not(:disabled) { border-color: var(--accent); background: rgba(108,99,255,.08); }
+.quiz-choice .choice-label { width: 26px; height: 26px; border-radius: 8px; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.quiz-choice.correct { border-color: var(--green); background: rgba(67,233,123,.08); color: var(--green); }
+.quiz-choice.correct .choice-label { background: var(--green); color: #003d1c; }
+.quiz-choice.wrong { border-color: var(--red); background: rgba(255,107,107,.08); color: var(--red); }
+.quiz-choice.wrong .choice-label { background: var(--red); color: #fff; }
+.quiz-choice.revealed-correct { border-color: var(--green); background: rgba(67,233,123,.06); }
+.quiz-choice.revealed-correct .choice-label { background: var(--green); color: #003d1c; }
+.quiz-choice:disabled { cursor: default; }
+
+.quiz-explanation { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--text-dim); line-height: 1.6; display: none; }
+.quiz-explanation.visible { display: block; }
+.quiz-explanation b { color: var(--text); }
+.quiz-explanation .colloc-tag { color: var(--yellow); font-style: italic; }
+
+.btn-quiz-next { width: 100%; padding: 13px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--accent), #8a84ff); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; display: none; }
+.btn-quiz-next.visible { display: block; }
+.btn-quiz-next:hover { opacity: .9; }
+
+/* Results screen */
+.quiz-result-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 28px; text-align: center; margin-bottom: 16px; }
+.quiz-result-emoji { font-size: 56px; margin-bottom: 8px; }
+.quiz-result-title { font-size: 22px; font-weight: 800; }
+.quiz-result-score { font-size: 52px; font-weight: 900; margin: 12px 0 4px; background: linear-gradient(90deg, var(--accent), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.quiz-result-sub { font-size: 14px; color: var(--text-dim); }
+.quiz-result-stats { display: flex; justify-content: center; gap: 24px; margin: 20px 0 0; }
+.quiz-rstat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.quiz-rstat-n { font-size: 28px; font-weight: 800; }
+.quiz-rstat-l { font-size: 12px; color: var(--text-dim); }
+.quiz-result-btns { display: flex; gap: 10px; margin-top: 16px; }
+.quiz-result-btns .btn { flex: 1; justify-content: center; }
+.btn-retry { flex: 1; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--accent), #8a84ff); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+.quiz-review-section { margin-top: 8px; }
+.quiz-review-title { font-size: 14px; color: var(--text-dim); font-weight: 600; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.quiz-review-item { background: var(--card-bg); border: 1px solid rgba(255,107,107,.3); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px; font-size: 13px; }
+.quiz-review-item .qr-word { font-size: 16px; font-weight: 700; color: var(--red); }
+.quiz-review-item .qr-correct { color: var(--green); margin-top: 4px; }
+.quiz-review-item .qr-you { color: var(--red); margin-top: 2px; }
+.quiz-review-item .qr-sent { color: var(--text-dim); margin-top: 6px; font-style: italic; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">多益急救單字</div>
+  <div class="header-stats">
+    <span>總計 <b>319</b> 字</span>
+    <span>已掌握 <b id="known-count">0</b></span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-cat="all">全部 <small>(319)</small></button>
+  <button class="tab" data-cat="noun">名詞 <small>(106)</small></button>
+  <button class="tab" data-cat="adj">形容詞 <small>(82)</small></button>
+  <button class="tab" data-cat="verb">動詞 <small>(82)</small></button>
+  <button class="tab" data-cat="adv">副詞 <small>(49)</small></button>
+</div>
+
+<div class="controls">
+  <button class="btn active" id="mode-btn" onclick="toggleMode()">🔄 英 → 中</button>
+  <button class="btn" id="shuffle-btn" onclick="toggleShuffle()">🔀 隨機</button>
+  <button class="btn" id="review-btn" onclick="toggleReviewOnly()">⚠️ 只複習錯誤</button>
+  <div class="auto-speak-wrap">
+    🔊
+    <label class="toggle"><input type="checkbox" id="auto-speak-toggle" checked><span class="toggle-slider"></span></label>
+    自動朗讀
+  </div>
+  <button class="btn btn-start" onclick="startStudy()">▶ 閃卡練習</button>
+  <button class="btn" id="quiz-mode-btn" onclick="openQuiz()" style="background:linear-gradient(135deg,#f7b731,#fc5c65);border:none;color:#fff;font-weight:700;">📋 考試模式</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<!-- Study area -->
+<div id="study-area">
+  <div class="card-counter">第 <b id="card-cur">1</b> / <b id="card-total">1</b> 張 &nbsp;|&nbsp; 還剩 <b id="card-left">1</b> 張</div>
+
+  <div class="flip-wrap" id="flip-wrap" onclick="flipCard()">
+    <div class="flip-inner" id="flip-inner">
+      <div class="card-face card-front">
+        <div class="word-type-badge" id="front-badge">名詞</div>
+        <div class="card-word" id="front-word">access</div>
+        <div class="phonetic-row">
+          <span class="phonetic" id="front-phonetic">/ˈækses/</span>
+          <button class="speak-btn" id="speak-btn-front" onclick="event.stopPropagation(); speakCurrent()" title="朗讀 (R)">🔊</button>
+        </div>
+        <div class="card-hint" id="front-hint"></div>
+        <div class="tap-hint">👆 點擊翻面 &nbsp;·&nbsp; <kbd class="kbd">空白</kbd></div>
+      </div>
+      <div class="card-face card-back">
+        <div class="word-type-badge" id="back-badge">名詞</div>
+        <div class="back-meaning" id="back-meaning">使用權；取得</div>
+        <div class="back-word-row">
+          <div class="back-word" id="back-word">access</div>
+          <div class="back-phonetic" id="back-phonetic">/ˈækses/</div>
+          <button class="back-speak" id="speak-btn-back" onclick="event.stopPropagation(); speakCurrent()" title="朗讀">🔊</button>
+        </div>
+        <div class="divider"></div>
+        <div class="colloc-label">常考搭配</div>
+        <div class="colloc-en" id="back-colloc-en">have access to</div>
+        <div class="colloc-zh" id="back-colloc-zh">有權使用</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rating-btns hidden" id="rating-btns">
+    <button class="btn-rate btn-hard" onclick="rateCard(false)">😅 還需複習<span>再出現一次</span></button>
+    <button class="btn-rate btn-easy" onclick="rateCard(true)">✅ 我記住了！<span>繼續下一張</span></button>
+  </div>
+  <div class="kbd-hint">
+    <kbd class="kbd">空白</kbd> 翻面 &nbsp;
+    <kbd class="kbd">←</kbd> 需複習 &nbsp;
+    <kbd class="kbd">→</kbd> 記住了 &nbsp;
+    <kbd class="kbd">R</kbd> 重播發音
+  </div>
+  <button class="btn" onclick="exitStudy()" style="margin-top:4px">← 返回列表</button>
+</div>
+
+<!-- Complete -->
+<div id="complete-area">
+  <div class="complete-emoji">🎉</div>
+  <div class="complete-title">本回合完成！</div>
+  <div class="complete-stats">
+    <div class="cstat"><div class="cstat-num" id="stat-easy" style="color:var(--green)">0</div><div class="cstat-label">記住了</div></div>
+    <div class="cstat"><div class="cstat-num" id="stat-hard" style="color:var(--red)">0</div><div class="cstat-label">需複習</div></div>
+    <div class="cstat"><div class="cstat-num" id="stat-acc" style="color:var(--yellow)">0%</div><div class="cstat-label">正確率</div></div>
+  </div>
+  <button class="btn-restart" onclick="restartSession()">🔁 再練一次</button>
+  <button class="btn" onclick="exitStudy()">← 返回列表</button>
+</div>
+
+<!-- Home word list -->
+<div id="home-area"></div>
+
+<!-- Quiz area -->
+<div id="quiz-area">
+  <!-- Setup -->
+  <div id="quiz-setup">
+    <div class="quiz-setup-card">
+      <div class="quiz-setup-title">考試模式 📋<small>模擬多益 Part 5 句子填空 + 單字測驗</small></div>
+      <div class="setup-group">
+        <div class="setup-label">題數</div>
+        <div class="setup-options" id="opt-count">
+          <button class="setup-opt" data-val="10">10 題</button>
+          <button class="setup-opt selected" data-val="20">20 題</button>
+          <button class="setup-opt" data-val="30">30 題</button>
+        </div>
+      </div>
+      <div class="setup-group">
+        <div class="setup-label">詞性分類</div>
+        <div class="setup-options" id="opt-cat">
+          <button class="setup-opt selected" data-val="all">全部</button>
+          <button class="setup-opt" data-val="noun">名詞</button>
+          <button class="setup-opt" data-val="adj">形容詞</button>
+          <button class="setup-opt" data-val="verb">動詞</button>
+          <button class="setup-opt" data-val="adv">副詞</button>
+        </div>
+      </div>
+      <div class="setup-group">
+        <div class="setup-label">題目類型</div>
+        <div class="setup-options" id="opt-type">
+          <button class="setup-opt selected" data-val="mix">混合出題</button>
+          <button class="setup-opt" data-val="sentence">句子填空</button>
+          <button class="setup-opt" data-val="meaning">單字意義</button>
+          <button class="setup-opt" data-val="collocation">搭配詞</button>
+        </div>
+      </div>
+      <button class="btn-quiz-start" onclick="startQuiz()">▶ 開始考試</button>
+    </div>
+  </div>
+
+  <!-- Question -->
+  <div id="quiz-question" style="display:none">
+    <div class="quiz-q-header">
+      <span class="quiz-q-num">第 <b id="qq-num">1</b> / <b id="qq-total">20</b> 題</span>
+      <span class="quiz-q-type" id="qq-type-label">句子填空</span>
+    </div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-prog"></div></div>
+    <div class="quiz-card">
+      <div id="qq-content"></div>
+    </div>
+    <div class="quiz-choices" id="qq-choices"></div>
+    <div class="quiz-explanation" id="qq-explanation"></div>
+    <button class="btn-quiz-next" id="btn-next" onclick="nextQuestion()">下一題 →</button>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn" onclick="exitQuiz()">← 返回</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="quiz-results" style="display:none">
+    <div class="quiz-result-card">
+      <div class="quiz-result-emoji" id="qr-emoji">🎉</div>
+      <div class="quiz-result-title">測驗完成！</div>
+      <div class="quiz-result-score" id="qr-score">18/20</div>
+      <div class="quiz-result-sub" id="qr-sub">正確率 90%</div>
+      <div class="quiz-result-stats">
+        <div class="quiz-rstat"><div class="quiz-rstat-n" id="qr-correct" style="color:var(--green)">0</div><div class="quiz-rstat-l">答對</div></div>
+        <div class="quiz-rstat"><div class="quiz-rstat-n" id="qr-wrong" style="color:var(--red)">0</div><div class="quiz-rstat-l">答錯</div></div>
+        <div class="quiz-rstat"><div class="quiz-rstat-n" id="qr-pct" style="color:var(--yellow)">0%</div><div class="quiz-rstat-l">正確率</div></div>
+      </div>
+    </div>
+    <div class="quiz-result-btns">
+      <button class="btn-retry" onclick="retryQuiz()">🔁 再考一次</button>
+      <button class="btn" onclick="exitQuiz()">← 返回</button>
+    </div>
+    <div class="quiz-review-section" id="quiz-review"></div>
+  </div>
+</div>
+
+<script>
+// ── IPA phonetics ──
+const IPA = {
+  access:'/ˈækses/',accommodation:'/əˌkɒməˈdeɪʃn/',addition:'/əˈdɪʃn/',adjustment:'/əˈdʒʌstmənt/',
+  admission:'/ədˈmɪʃn/',advance:'/ədˈvæns/',agenda:'/əˈdʒendə/',agreement:'/əˈɡriːmənt/',
+  allowance:'/əˈlaʊəns/',amenity:'/əˈmenɪti/',analysis:'/əˈnæləsɪs/',applicant:'/ˈæplɪkənt/',
+  application:'/ˌæplɪˈkeɪʃn/',appointment:'/əˈpɔɪntmənt/',appraisal:'/əˈpreɪzl/',
+  assembly:'/əˈsembli/',assignment:'/əˈsaɪnmənt/',absence:'/ˈæbsəns/',
+  authorization:'/ˌɔːθərəˈzeɪʃn/',availability:'/əˌveɪləˈbɪlɪti/',balance:'/ˈbæləns/',
+  banquet:'/ˈbæŋkwɪt/',brochure:'/brəˈʃʊr/',bulk:'/bʌlk/',capacity:'/kəˈpæsɪti/',
+  catering:'/ˈkeɪtərɪŋ/',characteristic:'/ˌkærəktəˈrɪstɪk/',committee:'/kəˈmɪti/',
+  commitment:'/kəˈmɪtmənt/',component:'/kəmˈpoʊnənt/',courier:'/ˈkʊriər/',coverage:'/ˈkʌvərɪdʒ/',
+  credit:'/ˈkredɪt/',directory:'/dɪˈrektəri/',division:'/dɪˈvɪʒn/',distribution:'/ˌdɪstrɪˈbjuːʃn/',
+  employment:'/ɪmˈplɔɪmənt/',estimate:'/ˈestɪmɪt/',evaluation:'/ɪˌvæljuˈeɪʃn/',
+  exhibition:'/ˌeksɪˈbɪʃn/',expertise:'/ˌekspɜːrˈtiːz/',facility:'/fəˈsɪlɪti/',
+  feedback:'/ˈfiːdbæk/',fundraiser:'/ˈfʌndreɪzər/',function:'/ˈfʌŋkʃn/',
+  garments:'/ˈɡɑːrmənts/',grant:'/ɡrænt/',guidelines:'/ˈɡaɪdlaɪnz/',
+  identification:'/aɪˌdentɪfɪˈkeɪʃn/',inception:'/ɪnˈsepʃn/',initiative:'/ɪˈnɪʃətɪv/',
+  inquiry:'/ɪnˈkwaɪəri/',inspection:'/ɪnˈspekʃn/',installment:'/ɪnˈstɔːlmənt/',
+  institution:'/ˌɪnstɪˈtuːʃn/',instructions:'/ɪnˈstrʌkʃnz/',insurance:'/ɪnˈʃʊrəns/',
+  intermission:'/ˌɪntərˈmɪʃn/',inventory:'/ˈɪnvəntɔːri/',invoice:'/ˈɪnvɔɪs/',
+  itinerary:'/aɪˈtɪnəreri/',lease:'/liːs/',maintenance:'/ˈmeɪntənəns/',
+  manufacturing:'/ˌmænjuˈfæktʃərɪŋ/',merchandise:'/ˈmɜːrtʃəndaɪs/',modification:'/ˌmɒdɪfɪˈkeɪʃn/',
+  negotiation:'/nɪˌɡoʊʃiˈeɪʃn/',objective:'/əbˈdʒektɪv/',operation:'/ˌɒpəˈreɪʃn/',
+  orientation:'/ˌɔːriənˈteɪʃn/',output:'/ˈaʊtpʊt/',pamphlet:'/ˈpæmflɪt/',
+  perspective:'/pərˈspektɪv/',practice:'/ˈpræktɪs/',preference:'/ˈprefərəns/',
+  preparation:'/ˌprepəˈreɪʃn/',presentation:'/ˌprezənˈteɪʃn/',prescription:'/prɪˈskrɪpʃn/',
+  priority:'/praɪˈɒrɪti/',proceeds:'/ˈproʊsiːdz/',prospect:'/ˈprɒspekt/',
+  publication:'/ˌpʌblɪˈkeɪʃn/',receipt:'/rɪˈsiːt/',reception:'/rɪˈsepʃn/',
+  refreshment:'/rɪˈfreʃmənt/',refund:'/ˈriːfʌnd/',reminder:'/rɪˈmaɪndər/',
+  remuneration:'/rɪˌmjuːnəˈreɪʃn/',renovation:'/ˌrenəˈveɪʃn/',replacement:'/rɪˈpleɪsmənt/',
+  request:'/rɪˈkwest/',requirement:'/rɪˈkwaɪərmənt/',reservation:'/ˌrezərˈveɪʃn/',
+  residence:'/ˈrezɪdəns/',restructuring:'/ˌriːˈstrʌktʃərɪŋ/',retail:'/ˈriːteɪl/',
+  revenue:'/ˈrevənjuː/',subscription:'/səbˈskrɪpʃn/',supervisor:'/ˈsuːpərvaɪzər/',
+  term:'/tɜːrm/',testimonials:'/ˌtestɪˈmoʊniəlz/',undertaking:'/ˌʌndərˈteɪkɪŋ/',
+  variety:'/vəˈraɪəti/',venue:'/ˈvenjuː/',vicinity:'/vɪˈsɪnɪti/',warranty:'/ˈwɒrənti/',
+  accountable:'/əˈkaʊntəbl/',accessible:'/əkˈsesəbl/',additional:'/əˈdɪʃənl/',
+  adequate:'/ˈædɪkwɪt/',adjacent:'/əˈdʒeɪsnt/',advanced:'/ədˈvænst/',
+  affordable:'/əˈfɔːrdəbl/',alternative:'/ɔːlˈtɜːrnətɪv/',annual:'/ˈænjuəl/',
+  authentic:'/ɔːˈθentɪk/',beneficial:'/ˌbenɪˈfɪʃl/',booming:'/ˈbuːmɪŋ/',
+  capable:'/ˈkeɪpəbl/',certified:'/ˈsɜːrtɪfaɪd/',commercial:'/kəˈmɜːrʃl/',
+  complimentary:'/ˌkɒmplɪˈmentri/',compatible:'/kəmˈpætɪbl/',competent:'/ˈkɒmpɪtənt/',
+  comprehensive:'/ˌkɒmprɪˈhensɪv/',competitive:'/kəmˈpetɪtɪv/',confidential:'/ˌkɒnfɪˈdenʃl/',
+  consecutive:'/kənˈsekjətɪv/',culinary:'/ˈkʌlɪneri/','custom-made':'/ˌkʌstəm ˈmeɪd/',
+  customized:'/ˈkʌstəmaɪzd/',designated:'/ˈdezɪɡneɪtɪd/',diverse:'/daɪˈvɜːrs/',
+  durable:'/ˈdjʊərəbl/',effective:'/ɪˈfektɪv/',efficient:'/ɪˈfɪʃnt/',
+  eligible:'/ˈelɪdʒəbl/',essential:'/ɪˈsenʃl/',existing:'/ɪɡˈzɪstɪŋ/',
+  extensive:'/ɪkˈstensɪv/',favorable:'/ˈfeɪvərəbl/',feasible:'/ˈfiːzəbl/',
+  flexible:'/ˈfleksəbl/',furnished:'/ˈfɜːrnɪʃt/',impressed:'/ɪmˈprest/',
+  impressive:'/ɪmˈpresɪv/',informative:'/ɪnˈfɔːrmətɪv/',innovative:'/ˈɪnəveɪtɪv/',
+  intensive:'/ɪnˈtensɪv/',leading:'/ˈliːdɪŋ/',likely:'/ˈlaɪkli/',lucrative:'/ˈluːkrətɪv/',
+  mandatory:'/ˈmændətɔːri/',multiple:'/ˈmʌltɪpl/',mutual:'/ˈmjuːtʃuəl/',
+  obsolete:'/ˌɒbsəˈliːt/',optimistic:'/ˌɒptɪˈmɪstɪk/',outstanding:'/ˌaʊtˈstændɪŋ/',
+  outdated:'/ˌaʊtˈdeɪtɪd/',permanent:'/ˈpɜːrmənənt/',pharmaceutical:'/ˌfɑːrməˈsuːtɪkl/',
+  pleased:'/pliːzd/',portable:'/ˈpɔːrtəbl/',preliminary:'/prɪˈlɪmɪneri/',
+  promising:'/ˈprɒmɪsɪŋ/',prospective:'/prəˈspektɪv/',protective:'/prəˈtektɪv/',
+  rapid:'/ˈræpɪd/',reliant:'/rɪˈlaɪənt/',reluctant:'/rɪˈlʌktənt/',remaining:'/rɪˈmeɪnɪŋ/',
+  renowned:'/rɪˈnaʊnd/',revised:'/rɪˈvaɪzd/',rotating:'/roʊˈteɪtɪŋ/',scattered:'/ˈskætərd/',
+  spacious:'/ˈspeɪʃəs/',specific:'/spɪˈsɪfɪk/','state-of-the-art':'/ˌsteɪt əv ði ˈɑːrt/',
+  subject:'/ˈsʌbdʒɪkt/',substantial:'/səbˈstænʃl/',sufficient:'/səˈfɪʃnt/',
+  tentative:'/ˈtentətɪv/',thorough:'/ˈθʌrə/',timely:'/ˈtaɪmli/',upcoming:'/ˈʌpkʌmɪŋ/',
+  various:'/ˈveəriəs/',versatile:'/ˈvɜːrsətl/',visible:'/ˈvɪzəbl/',
+  acquire:'/əˈkwaɪər/',activate:'/ˈæktɪveɪt/',address:'/əˈdres/',adopt:'/əˈdɒpt/',
+  allocate:'/ˈæləkeɪt/',alter:'/ˈɔːltər/',anticipate:'/ænˈtɪsɪpeɪt/',appoint:'/əˈpɔɪnt/',
+  approve:'/əˈpruːv/',arrange:'/əˈreɪndʒ/',assign:'/əˈsaɪn/',assume:'/əˈsjuːm/',
+  attain:'/əˈteɪn/',attend:'/əˈtend/',attribute:'/əˈtrɪbjuːt/',authorize:'/ˈɔːθəraɪz/',
+  bill:'/bɪl/',collaborate:'/kəˈlæbəreɪt/',coincide:'/ˌkoʊɪnˈsaɪd/',compensate:'/ˈkɒmpənseɪt/',
+  comply:'/kəmˈplaɪ/',conduct:'/ˈkɒndʌkt/',confirm:'/kənˈfɜːrm/',conform:'/kənˈfɔːrm/',
+  dedicate:'/ˈdedɪkeɪt/',demonstrate:'/ˈdemənstreɪt/',dispatch:'/dɪˈspætʃ/',
+  distribute:'/dɪˈstrɪbjuːt/',eliminate:'/ɪˈlɪmɪneɪt/',enclose:'/ɪnˈkloʊz/',
+  endorse:'/ɪnˈdɔːrs/',enroll:'/ɪnˈroʊl/',enhance:'/ɪnˈhæns/',exceed:'/ɪkˈsiːd/',
+  expedite:'/ˈekspɪdaɪt/',expand:'/ɪkˈspænd/',expire:'/ɪkˈspaɪər/',extend:'/ɪkˈstend/',
+  facilitate:'/fəˈsɪlɪteɪt/',forward:'/ˈfɔːrwərd/',fulfill:'/fʊlˈfɪl/',hesitate:'/ˈhezɪteɪt/',
+  identify:'/aɪˈdentɪfaɪ/',illustrate:'/ˈɪləstreɪt/',implement:'/ˈɪmplɪment/',
+  launch:'/lɔːntʃ/',locate:'/loʊˈkeɪt/',malfunction:'/ˌmælˈfʌŋkʃn/',mark:'/mɑːrk/',
+  meet:'/miːt/',notify:'/ˈnoʊtɪfaɪ/',obtain:'/əbˈteɪn/',oversee:'/ˌoʊvərˈsiː/',
+  participate:'/pɑːrˈtɪsɪpeɪt/',perform:'/pərˈfɔːrm/',postpone:'/poʊstˈpoʊn/',
+  process:'/ˈprɒses/',prohibit:'/prəˈhɪbɪt/',provide:'/prəˈvaɪd/',recall:'/rɪˈkɔːl/',
+  recruit:'/rɪˈkruːt/',redeem:'/rɪˈdiːm/',reduce:'/rɪˈdjuːs/',refrain:'/rɪˈfreɪn/',
+  reimburse:'/ˌriːɪmˈbɜːrs/',relocate:'/ˌriːloʊˈkeɪt/',renew:'/rɪˈnjuː/',
+  require:'/rɪˈkwaɪər/',resume:'/rɪˈzjuːm/',retain:'/rɪˈteɪn/',retrieve:'/rɪˈtriːv/',
+  revise:'/rɪˈvaɪz/',secure:'/sɪˈkjʊər/',solicit:'/səˈlɪsɪt/',specialize:'/ˈspeʃəlaɪz/',
+  streamline:'/ˈstriːmlaɪn/',submit:'/səbˈmɪt/',tailor:'/ˈteɪlər/',undergo:'/ˌʌndərˈɡoʊ/',
+  vacate:'/veɪˈkeɪt/',verify:'/ˈverɪfaɪ/',waive:'/weɪv/',
+  absolutely:'/ˈæbsəluːtli/',accurately:'/ˈækjərətli/',accordingly:'/əˈkɔːrdɪŋli/',
+  altogether:'/ˌɔːltəˈɡeðər/',approximately:'/əˈprɒksɪmətli/',closely:'/ˈkloʊsli/',
+  considerably:'/kənˈsɪdərəbli/',consistently:'/kənˈsɪstəntli/',conveniently:'/kənˈviːniəntli/',
+  cordially:'/ˈkɔːrdiəli/',currently:'/ˈkɜːrəntli/',directly:'/dɪˈrektli/',each:'/iːtʃ/',
+  efficiently:'/ɪˈfɪʃntli/',evenly:'/ˈiːvənli/',entirely:'/ɪnˈtaɪərli/',exactly:'/ɪɡˈzæktli/',
+  exclusively:'/ɪkˈskluːsɪvli/',extremely:'/ɪkˈstriːmli/',eventually:'/ɪˈventʃuəli/',
+  firmly:'/ˈfɜːrmli/',frequently:'/ˈfriːkwəntli/',generally:'/ˈdʒenərəli/',heavily:'/ˈhevɪli/',
+  immediately:'/ɪˈmiːdiətli/',increasingly:'/ɪnˈkriːsɪŋli/',initially:'/ɪˈnɪʃəli/',
+  largely:'/ˈlɑːrdʒli/',mainly:'/ˈmeɪnli/',nearly:'/ˈnɪərli/',necessarily:'/ˌnesəˈserɪli/',
+  noticeably:'/ˈnoʊtɪsəbli/',particularly:'/pərˈtɪkjələrli/',previously:'/ˈpriːviəsli/',
+  promptly:'/ˈprɒmptli/',randomly:'/ˈrændəmli/',reasonably:'/ˈriːzənəbli/',recently:'/ˈriːsntli/',
+  regularly:'/ˈreɡjələrli/',relatively:'/ˈrelətɪvli/',shortly:'/ˈʃɔːrtli/',
+  significantly:'/sɪɡˈnɪfɪkəntli/',simply:'/ˈsɪmpli/',simultaneously:'/ˌsɪməlˈteɪniəsli/',
+  solely:'/ˈsoʊlli/',thoroughly:'/ˈθʌrəli/',unanimously:'/juːˈnænɪməsli/',
+  virtually:'/ˈvɜːrtʃuəli/',widely:'/ˈwaɪdli/'
+};
+
+// ── Vocabulary ──
+const VOCAB = [
+{cat:'noun',en:'access',zh:'使用權；取得',col:'have access to',col_zh:'有權使用'},
+{cat:'noun',en:'accommodation',zh:'住宿',col:'hotel accommodations',col_zh:'飯店住宿'},
+{cat:'noun',en:'addition',zh:'增加的人或物',col:'an addition to the firm',col_zh:'公司的新增人員'},
+{cat:'noun',en:'adjustment',zh:'調整',col:'make adjustments',col_zh:'做出調整'},
+{cat:'noun',en:'admission',zh:'入場',col:'admission fee',col_zh:'入場費'},
+{cat:'noun',en:'advance',zh:'進展',col:'advances in medicine',col_zh:'醫學的進展'},
+{cat:'noun',en:'agenda',zh:'議程',col:'agenda for the meeting',col_zh:'會議議程'},
+{cat:'noun',en:'agreement',zh:'協議',col:'sign an agreement',col_zh:'簽署協議'},
+{cat:'noun',en:'allowance',zh:'津貼',col:'travel allowances',col_zh:'交通津貼'},
+{cat:'noun',en:'amenity',zh:'設施',col:'hotel amenities',col_zh:'飯店設施'},
+{cat:'noun',en:'analysis',zh:'分析',col:'conduct an analysis',col_zh:'進行分析'},
+{cat:'noun',en:'applicant',zh:'求職者',col:'qualified applicant',col_zh:'符合資格的求職者'},
+{cat:'noun',en:'application',zh:'申請',col:'submit an application',col_zh:'提交申請'},
+{cat:'noun',en:'appointment',zh:'預約；約定',col:'make an appointment',col_zh:'預約'},
+{cat:'noun',en:'appraisal',zh:'評估',col:'performance appraisal',col_zh:'績效評估'},
+{cat:'noun',en:'assembly',zh:'組裝；集會',col:'assembly line',col_zh:'生產線'},
+{cat:'noun',en:'assignment',zh:'任務',col:'complete an assignment',col_zh:'完成任務'},
+{cat:'noun',en:'absence',zh:'缺席',col:"in one's absence",col_zh:'於某人不在時'},
+{cat:'noun',en:'authorization',zh:'授權',col:'obtain authorization',col_zh:'取得授權'},
+{cat:'noun',en:'availability',zh:'可取得性',col:'check availability',col_zh:'確認是否可提供'},
+{cat:'noun',en:'balance',zh:'餘額',col:'account balance',col_zh:'帳戶餘額'},
+{cat:'noun',en:'banquet',zh:'宴會',col:'year-end banquet',col_zh:'尾牙'},
+{cat:'noun',en:'brochure',zh:'小冊子',col:'travel brochure',col_zh:'旅遊手冊'},
+{cat:'noun',en:'bulk',zh:'大量',col:'purchase in bulk',col_zh:'大量購買'},
+{cat:'noun',en:'capacity',zh:'容量；能力',col:'at full capacity',col_zh:'滿載'},
+{cat:'noun',en:'catering',zh:'餐飲服務',col:'catering service',col_zh:'餐飲服務'},
+{cat:'noun',en:'characteristic',zh:'特徵',col:'distinctive characteristic',col_zh:'顯著特徵'},
+{cat:'noun',en:'committee',zh:'委員會',col:'committee meeting',col_zh:'委員會會議'},
+{cat:'noun',en:'commitment',zh:'承諾',col:'commitment to quality',col_zh:'對品質的承諾'},
+{cat:'noun',en:'component',zh:'零件；組成部分',col:'key component of',col_zh:'...的重要部分'},
+{cat:'noun',en:'courier',zh:'快遞員；快遞公司',col:'courier service',col_zh:'快遞服務'},
+{cat:'noun',en:'coverage',zh:'覆蓋範圍',col:'insurance coverage',col_zh:'保險範圍'},
+{cat:'noun',en:'credit',zh:'抵用金；信用',col:'store credit',col_zh:'店內購物金'},
+{cat:'noun',en:'directory',zh:'通訊錄',col:'employee directory',col_zh:'員工通訊錄'},
+{cat:'noun',en:'division',zh:'部門',col:'sales division',col_zh:'業務部門'},
+{cat:'noun',en:'distribution',zh:'分配；配送',col:'distribution center',col_zh:'配送中心'},
+{cat:'noun',en:'employment',zh:'就業',col:'employment opportunities',col_zh:'就業機會'},
+{cat:'noun',en:'estimate',zh:'估計；估價',col:'cost estimate',col_zh:'成本估算'},
+{cat:'noun',en:'evaluation',zh:'評估',col:'performance evaluation',col_zh:'績效評估'},
+{cat:'noun',en:'exhibition',zh:'展覽',col:'art exhibition',col_zh:'藝術展覽'},
+{cat:'noun',en:'expertise',zh:'專業知識',col:'technical expertise',col_zh:'技術專業'},
+{cat:'noun',en:'facility',zh:'設施；場所',col:'manufacturing facility',col_zh:'製造工廠'},
+{cat:'noun',en:'feedback',zh:'意見回饋',col:'customer feedback',col_zh:'顧客意見回饋'},
+{cat:'noun',en:'fundraiser',zh:'募款活動',col:'charity fundraiser',col_zh:'慈善募款活動'},
+{cat:'noun',en:'function',zh:'功能；活動',col:'company function',col_zh:'公司活動'},
+{cat:'noun',en:'garments',zh:'服飾',col:'protective garments',col_zh:'防護服飾'},
+{cat:'noun',en:'grant',zh:'補助金',col:'apply for a grant',col_zh:'申請補助'},
+{cat:'noun',en:'guidelines',zh:'指南',col:'follow guidelines',col_zh:'遵循指南'},
+{cat:'noun',en:'identification',zh:'身分證件',col:'two forms of identification',col_zh:'兩種形式身分證件'},
+{cat:'noun',en:'inception',zh:'開始；創立',col:'since its inception',col_zh:'自創立以來'},
+{cat:'noun',en:'initiative',zh:'計畫；倡議',col:'launch an initiative',col_zh:'推動計畫'},
+{cat:'noun',en:'inquiry',zh:'詢問',col:'respond to inquiries',col_zh:'回覆詢問'},
+{cat:'noun',en:'inspection',zh:'檢查',col:'safety inspection',col_zh:'安全檢查'},
+{cat:'noun',en:'installment',zh:'分期付款',col:'pay in installments',col_zh:'分期付款支付'},
+{cat:'noun',en:'institution',zh:'機構',col:'financial institution',col_zh:'金融機構'},
+{cat:'noun',en:'instructions',zh:'指示',col:'follow instructions',col_zh:'遵照指示'},
+{cat:'noun',en:'insurance',zh:'保險',col:'health insurance',col_zh:'健康保險'},
+{cat:'noun',en:'intermission',zh:'中場休息',col:'during intermission',col_zh:'中場休息期間'},
+{cat:'noun',en:'inventory',zh:'庫存',col:'inventory control',col_zh:'庫存管理'},
+{cat:'noun',en:'invoice',zh:'商業帳單',col:'issue an invoice',col_zh:'開立商業帳單'},
+{cat:'noun',en:'itinerary',zh:'行程表',col:'travel itinerary',col_zh:'旅行行程'},
+{cat:'noun',en:'lease',zh:'租約',col:'sign a lease',col_zh:'簽租約'},
+{cat:'noun',en:'maintenance',zh:'維修；保養',col:'routine maintenance',col_zh:'定期維護'},
+{cat:'noun',en:'manufacturing',zh:'製造業',col:'manufacturing process',col_zh:'製造流程'},
+{cat:'noun',en:'merchandise',zh:'商品',col:'promotional merchandise',col_zh:'宣傳商品'},
+{cat:'noun',en:'modification',zh:'修改',col:'make modifications',col_zh:'做出修改'},
+{cat:'noun',en:'negotiation',zh:'協商',col:'contract negotiation',col_zh:'合約協商'},
+{cat:'noun',en:'objective',zh:'目標',col:'achieve an objective',col_zh:'達成目標'},
+{cat:'noun',en:'operation',zh:'營運；操作',col:'business operations',col_zh:'商業營運'},
+{cat:'noun',en:'orientation',zh:'新人訓練',col:'employee orientation',col_zh:'員工訓練'},
+{cat:'noun',en:'output',zh:'產量；輸出',col:'increase output',col_zh:'提高產量'},
+{cat:'noun',en:'pamphlet',zh:'小冊子',col:'informational pamphlet',col_zh:'資訊手冊'},
+{cat:'noun',en:'perspective',zh:'觀點',col:'from a different perspective',col_zh:'從不同角度'},
+{cat:'noun',en:'practice',zh:'慣例；作法',col:'common practices',col_zh:'普遍慣例'},
+{cat:'noun',en:'preference',zh:'偏好',col:'customer preference',col_zh:'顧客偏好'},
+{cat:'noun',en:'preparation',zh:'準備',col:'preparation for the event',col_zh:'活動準備'},
+{cat:'noun',en:'presentation',zh:'簡報',col:'give a presentation',col_zh:'做簡報'},
+{cat:'noun',en:'prescription',zh:'處方',col:'fill a prescription',col_zh:'領藥'},
+{cat:'noun',en:'priority',zh:'優先事項',col:'top priority',col_zh:'首要任務'},
+{cat:'noun',en:'proceeds',zh:'收益',col:'proceeds from the auction',col_zh:'拍賣所得'},
+{cat:'noun',en:'prospect',zh:'前景；潛在客戶',col:'job prospects',col_zh:'就業前景'},
+{cat:'noun',en:'publication',zh:'出版物',col:'latest publication',col_zh:'最新出版物'},
+{cat:'noun',en:'receipt',zh:'收據；收到',col:'acknowledge receipt of',col_zh:'確認收到...'},
+{cat:'noun',en:'reception',zh:'接待處；反應',col:'reception desk',col_zh:'接待櫃台'},
+{cat:'noun',en:'refreshment',zh:'點心；飲料',col:'light refreshments',col_zh:'茶點'},
+{cat:'noun',en:'refund',zh:'退款',col:'full refund',col_zh:'全額退款'},
+{cat:'noun',en:'reminder',zh:'提醒事項',col:'gentle reminder',col_zh:'善意提醒'},
+{cat:'noun',en:'remuneration',zh:'報酬',col:'annual remuneration',col_zh:'年度報酬'},
+{cat:'noun',en:'renovation',zh:'翻修',col:'office renovation',col_zh:'辦公室翻修'},
+{cat:'noun',en:'replacement',zh:'替代品；接替者',col:'replacement parts',col_zh:'替換零件'},
+{cat:'noun',en:'request',zh:'要求',col:'submit a request',col_zh:'提出申請'},
+{cat:'noun',en:'requirement',zh:'要求；條件',col:'meet the requirements',col_zh:'符合要求'},
+{cat:'noun',en:'reservation',zh:'預約',col:'make a reservation',col_zh:'預約'},
+{cat:'noun',en:'residence',zh:'住所',col:'permanent residence',col_zh:'永久住所'},
+{cat:'noun',en:'restructuring',zh:'重整',col:'corporate restructuring',col_zh:'企業重整'},
+{cat:'noun',en:'retail',zh:'零售',col:'retail store',col_zh:'零售店'},
+{cat:'noun',en:'revenue',zh:'收入',col:'increase revenue',col_zh:'增加營收'},
+{cat:'noun',en:'subscription',zh:'訂閱',col:'annual subscription',col_zh:'年度訂閱'},
+{cat:'noun',en:'supervisor',zh:'主管',col:'immediate supervisor',col_zh:'直屬上司'},
+{cat:'noun',en:'term',zh:'條款；期間；術語',col:'technical terms',col_zh:'專業術語'},
+{cat:'noun',en:'testimonials',zh:'推薦評語',col:'customer testimonials',col_zh:'顧客推薦評語'},
+{cat:'noun',en:'undertaking',zh:'計畫；任務',col:'challenging undertaking',col_zh:'艱鉅任務'},
+{cat:'noun',en:'variety',zh:'多樣性',col:'a variety of products',col_zh:'各式各樣的產品'},
+{cat:'noun',en:'venue',zh:'場地',col:'event venue',col_zh:'活動場所'},
+{cat:'noun',en:'vicinity',zh:'附近地區',col:'in the vicinity of',col_zh:'在...附近'},
+{cat:'noun',en:'warranty',zh:'保固',col:'under warranty',col_zh:'在保固內'},
+{cat:'adj',en:'accountable',zh:'負責的',col:'accountable for errors',col_zh:'對錯誤負責'},
+{cat:'adj',en:'accessible',zh:'可取得的；可進入的',col:'accessible by subway',col_zh:'可搭地鐵到達'},
+{cat:'adj',en:'additional',zh:'額外的',col:'at no additional costs',col_zh:'不用額外花費'},
+{cat:'adj',en:'adequate',zh:'足夠的',col:'adequate funding',col_zh:'足夠資金'},
+{cat:'adj',en:'adjacent',zh:'鄰近的',col:'adjacent to the station',col_zh:'鄰近車站'},
+{cat:'adj',en:'advanced',zh:'先進的；高級的',col:'advanced technology',col_zh:'先進科技'},
+{cat:'adj',en:'affordable',zh:'負擔得起的',col:'affordable price',col_zh:'可負擔的價格'},
+{cat:'adj',en:'alternative',zh:'替代的',col:'alternative solution',col_zh:'替代方案'},
+{cat:'adj',en:'annual',zh:'年度的',col:'annual conference',col_zh:'年度會議'},
+{cat:'adj',en:'authentic',zh:'真實的；道地的',col:'authentic Greek cuisine',col_zh:'道地希臘菜'},
+{cat:'adj',en:'beneficial',zh:'有益的',col:'beneficial to employees',col_zh:'對員工有益'},
+{cat:'adj',en:'booming',zh:'蓬勃發展的',col:'booming industry',col_zh:'蓬勃發展的產業'},
+{cat:'adj',en:'capable',zh:'有能力的',col:'capable of handling tasks',col_zh:'有能力處理工作'},
+{cat:'adj',en:'certified',zh:'經認證的',col:'certified accountant',col_zh:'合格會計師'},
+{cat:'adj',en:'commercial',zh:'商業的',col:'commercial property',col_zh:'商業地產'},
+{cat:'adj',en:'complimentary',zh:'免費贈送的',col:'complimentary breakfast',col_zh:'免費早餐'},
+{cat:'adj',en:'compatible',zh:'相容的',col:'compatible with the software',col_zh:'和軟體相容'},
+{cat:'adj',en:'competent',zh:'能勝任的',col:'competent staff',col_zh:'能幹的員工'},
+{cat:'adj',en:'comprehensive',zh:'全面的',col:'comprehensive report',col_zh:'完整報告'},
+{cat:'adj',en:'competitive',zh:'有競爭力的',col:'competitive salary',col_zh:'有競爭力的薪資'},
+{cat:'adj',en:'confidential',zh:'機密的',col:'confidential information',col_zh:'機密資訊'},
+{cat:'adj',en:'consecutive',zh:'連續的',col:'consecutive days',col_zh:'連續幾天'},
+{cat:'adj',en:'culinary',zh:'烹飪的',col:'culinary skills',col_zh:'烹飪技巧'},
+{cat:'adj',en:'custom-made',zh:'訂製的',col:'custom-made furniture',col_zh:'訂製家具'},
+{cat:'adj',en:'customized',zh:'客製化的',col:'customized service',col_zh:'客製化服務'},
+{cat:'adj',en:'designated',zh:'指定的',col:'designated area',col_zh:'指定區域'},
+{cat:'adj',en:'diverse',zh:'多元的',col:'diverse workforce',col_zh:'多元員工組成'},
+{cat:'adj',en:'durable',zh:'耐用的',col:'durable materials',col_zh:'耐用材料'},
+{cat:'adj',en:'effective',zh:'有效的',col:'effective immediately',col_zh:'立即生效'},
+{cat:'adj',en:'efficient',zh:'有效率的',col:'efficient service',col_zh:'有效率的服務'},
+{cat:'adj',en:'eligible',zh:'有資格的',col:'eligible for a discount',col_zh:'有資格享有折扣'},
+{cat:'adj',en:'essential',zh:'必要的',col:'essential equipment',col_zh:'必要設備'},
+{cat:'adj',en:'existing',zh:'現有的',col:'existing customers',col_zh:'現有客戶'},
+{cat:'adj',en:'extensive',zh:'廣泛的',col:'extensive experience',col_zh:'豐富經驗'},
+{cat:'adj',en:'favorable',zh:'有利的',col:'favorable conditions',col_zh:'有利條件'},
+{cat:'adj',en:'feasible',zh:'可行的',col:'feasible plan',col_zh:'可行計畫'},
+{cat:'adj',en:'flexible',zh:'彈性的',col:'flexible hours',col_zh:'彈性工時'},
+{cat:'adj',en:'furnished',zh:'附有家具的',col:'fully furnished apartment',col_zh:'附家具公寓'},
+{cat:'adj',en:'impressed',zh:'印象深刻的',col:'deeply impressed by',col_zh:'對...感到印象深刻'},
+{cat:'adj',en:'impressive',zh:'令人印象深刻的',col:'impressive performance',col_zh:'出色表現'},
+{cat:'adj',en:'informative',zh:'資訊豐富的',col:'informative presentation',col_zh:'資訊豐富的簡報'},
+{cat:'adj',en:'innovative',zh:'創新的',col:'innovative approach',col_zh:'創新方法'},
+{cat:'adj',en:'intensive',zh:'密集的',col:'intensive training',col_zh:'密集訓練'},
+{cat:'adj',en:'leading',zh:'領先的',col:'leading manufacturer',col_zh:'領先的製造商'},
+{cat:'adj',en:'likely',zh:'可能的',col:'likely to increase sales',col_zh:'可能增加銷售'},
+{cat:'adj',en:'lucrative',zh:'獲利豐厚的',col:'lucrative business',col_zh:'高獲利事業'},
+{cat:'adj',en:'mandatory',zh:'強制性的',col:'mandatory training',col_zh:'強制訓練'},
+{cat:'adj',en:'multiple',zh:'多個的',col:'multiple locations',col_zh:'多個營業據點'},
+{cat:'adj',en:'mutual',zh:'相互的',col:'mutual agreement',col_zh:'雙方協議'},
+{cat:'adj',en:'obsolete',zh:'過時的',col:'obsolete equipment',col_zh:'過時設備'},
+{cat:'adj',en:'optimistic',zh:'樂觀的',col:'optimistic about sales',col_zh:'對銷售樂觀'},
+{cat:'adj',en:'outstanding',zh:'未付的；傑出的',col:'outstanding balance',col_zh:'未付款餘額'},
+{cat:'adj',en:'outdated',zh:'過時的',col:'outdated system',col_zh:'過時系統'},
+{cat:'adj',en:'permanent',zh:'永久的',col:'permanent position',col_zh:'長期職位'},
+{cat:'adj',en:'pharmaceutical',zh:'製藥的',col:'pharmaceutical company',col_zh:'製藥公司'},
+{cat:'adj',en:'pleased',zh:'滿意的',col:'pleased with the results',col_zh:'對結果滿意'},
+{cat:'adj',en:'portable',zh:'可攜帶的',col:'portable device',col_zh:'可攜式裝置'},
+{cat:'adj',en:'preliminary',zh:'初步的',col:'preliminary report',col_zh:'初步報告'},
+{cat:'adj',en:'promising',zh:'有前途的',col:'promising candidate',col_zh:'有潛力的候選人'},
+{cat:'adj',en:'prospective',zh:'潛在的；未來的',col:'prospective customer',col_zh:'潛在客戶'},
+{cat:'adj',en:'protective',zh:'保護性的',col:'protective clothing',col_zh:'防護衣'},
+{cat:'adj',en:'rapid',zh:'快速的',col:'rapid growth',col_zh:'快速成長'},
+{cat:'adj',en:'reliant',zh:'依賴的',col:'reliant on technology',col_zh:'依賴科技'},
+{cat:'adj',en:'reluctant',zh:'不願意的',col:'reluctant to change',col_zh:'不願改變'},
+{cat:'adj',en:'remaining',zh:'剩餘的',col:'remaining seats',col_zh:'剩餘座位'},
+{cat:'adj',en:'renowned',zh:'著名的',col:'renowned author',col_zh:'知名作家'},
+{cat:'adj',en:'revised',zh:'修訂過的',col:'revised schedule',col_zh:'修訂後的時程'},
+{cat:'adj',en:'rotating',zh:'輪班的；旋轉的',col:'rotating shift',col_zh:'輪班制'},
+{cat:'adj',en:'scattered',zh:'分散的',col:'scattered across the desk',col_zh:'散落在桌面各處'},
+{cat:'adj',en:'spacious',zh:'寬敞的',col:'spacious office',col_zh:'寬敞辦公室'},
+{cat:'adj',en:'specific',zh:'特定的',col:'specific requirements',col_zh:'特定要求'},
+{cat:'adj',en:'state-of-the-art',zh:'最先進的',col:'state-of-the-art equipment',col_zh:'最先進設備'},
+{cat:'adj',en:'subject',zh:'易受...影響的',col:'subject to change',col_zh:'可能更改'},
+{cat:'adj',en:'substantial',zh:'大量的；重大的',col:'substantial increase',col_zh:'大幅增加'},
+{cat:'adj',en:'sufficient',zh:'足夠的',col:'sufficient funds',col_zh:'足夠的資金'},
+{cat:'adj',en:'tentative',zh:'暫定的',col:'tentative schedule',col_zh:'暫定時程'},
+{cat:'adj',en:'thorough',zh:'徹底的',col:'thorough inspection',col_zh:'徹底檢查'},
+{cat:'adj',en:'timely',zh:'及時的',col:'timely response',col_zh:'及時回覆'},
+{cat:'adj',en:'upcoming',zh:'即將到來的',col:'upcoming event',col_zh:'即將舉行的活動'},
+{cat:'adj',en:'various',zh:'各種的',col:'various options',col_zh:'各種選項'},
+{cat:'adj',en:'versatile',zh:'多功能的',col:'versatile product',col_zh:'多功能產品'},
+{cat:'adj',en:'visible',zh:'看得見的',col:'visible improvement',col_zh:'明顯改善'},
+{cat:'verb',en:'acquire',zh:'取得；獲得',col:'acquire new information',col_zh:'獲得新資訊'},
+{cat:'verb',en:'activate',zh:'啟動',col:'activate an account',col_zh:'啟用帳戶'},
+{cat:'verb',en:'address',zh:'處理；對...說話',col:'address an issue',col_zh:'處理問題'},
+{cat:'verb',en:'adopt',zh:'採用',col:'adopt a policy',col_zh:'採用政策'},
+{cat:'verb',en:'allocate',zh:'分配',col:'allocate resources',col_zh:'分配資源'},
+{cat:'verb',en:'alter',zh:'更改',col:'alter the design',col_zh:'更改設計'},
+{cat:'verb',en:'anticipate',zh:'預期',col:'anticipate demand',col_zh:'預期需求'},
+{cat:'verb',en:'appoint',zh:'任命',col:'appoint a manager',col_zh:'任命經理'},
+{cat:'verb',en:'approve',zh:'核准',col:'approve a proposal',col_zh:'核准提案'},
+{cat:'verb',en:'arrange',zh:'安排',col:'arrange transportation',col_zh:'安排交通'},
+{cat:'verb',en:'assign',zh:'指派',col:'assign tasks to employees',col_zh:'指派工作給員工'},
+{cat:'verb',en:'assume',zh:'假設；承擔',col:'assume responsibility',col_zh:'承擔責任'},
+{cat:'verb',en:'attain',zh:'達成',col:'attain a goal',col_zh:'達成目標'},
+{cat:'verb',en:'attend',zh:'參加；出席',col:'attend a seminar',col_zh:'參加研討會'},
+{cat:'verb',en:'attribute',zh:'把...歸因於',col:'attribute success to teamwork',col_zh:'將成功歸因於團隊合作'},
+{cat:'verb',en:'authorize',zh:'授權',col:'authorize a payment',col_zh:'核准付款'},
+{cat:'verb',en:'bill',zh:'向...收費',col:'bill a client',col_zh:'向客戶收費'},
+{cat:'verb',en:'collaborate',zh:'合作',col:'collaborate with colleagues',col_zh:'與同事合作'},
+{cat:'verb',en:'coincide',zh:'同時發生',col:'coincide with the festival',col_zh:'與節慶同時舉行'},
+{cat:'verb',en:'compensate',zh:'補償',col:'compensate for losses',col_zh:'補償損失'},
+{cat:'verb',en:'comply',zh:'遵守',col:'comply with regulations',col_zh:'遵守規定'},
+{cat:'verb',en:'conduct',zh:'進行；實施',col:'conduct a survey',col_zh:'進行調查'},
+{cat:'verb',en:'confirm',zh:'確認',col:'confirm a reservation',col_zh:'確認預約'},
+{cat:'verb',en:'conform',zh:'符合',col:'conform to standards',col_zh:'符合標準'},
+{cat:'verb',en:'dedicate',zh:'致力於',col:'dedicate resources to education',col_zh:'投入資源於教育'},
+{cat:'verb',en:'demonstrate',zh:'展示',col:'demonstrate leadership skills',col_zh:'展現領導能力'},
+{cat:'verb',en:'dispatch',zh:'派送',col:'dispatch the package',col_zh:'寄送包裹'},
+{cat:'verb',en:'distribute',zh:'分發',col:'distribute brochures',col_zh:'發放手冊'},
+{cat:'verb',en:'eliminate',zh:'消除',col:'eliminate errors',col_zh:'消除錯誤'},
+{cat:'verb',en:'enclose',zh:'附上',col:'enclose a copy of the receipt',col_zh:'附上收據影本'},
+{cat:'verb',en:'endorse',zh:'支持；背書',col:'endorse a proposal',col_zh:'支持提案'},
+{cat:'verb',en:'enroll',zh:'註冊；報名',col:'enroll in a course',col_zh:'報名課程'},
+{cat:'verb',en:'enhance',zh:'提升',col:'enhance productivity',col_zh:'提升生產力'},
+{cat:'verb',en:'exceed',zh:'超過',col:'exceed expectations',col_zh:'超出預期'},
+{cat:'verb',en:'expedite',zh:'加快',col:'expedite the process',col_zh:'加快流程'},
+{cat:'verb',en:'expand',zh:'擴展',col:'expand operations',col_zh:'擴大營運'},
+{cat:'verb',en:'expire',zh:'到期',col:'expire next month',col_zh:'下個月到期'},
+{cat:'verb',en:'extend',zh:'延長',col:'extend the deadline',col_zh:'延長截止日期'},
+{cat:'verb',en:'facilitate',zh:'促進',col:'facilitate communication',col_zh:'促進溝通'},
+{cat:'verb',en:'forward',zh:'轉寄；轉交',col:'forward the email to me',col_zh:'把電子郵件轉寄給我'},
+{cat:'verb',en:'fulfill',zh:'完成；履行',col:'fulfill requirements',col_zh:'符合要求'},
+{cat:'verb',en:'hesitate',zh:'猶豫',col:'hesitate to ask questions',col_zh:'猶豫是否提問'},
+{cat:'verb',en:'identify',zh:'確認；辨識',col:'identify the problem',col_zh:'找出問題'},
+{cat:'verb',en:'illustrate',zh:'說明；展示',col:'illustrate the process',col_zh:'說明流程'},
+{cat:'verb',en:'implement',zh:'實施',col:'implement a new system',col_zh:'實施新系統'},
+{cat:'verb',en:'launch',zh:'推出；發起',col:'launch a new product',col_zh:'推出新產品'},
+{cat:'verb',en:'locate',zh:'找到；位於',col:'locate the file',col_zh:'找到檔案'},
+{cat:'verb',en:'malfunction',zh:'故障',col:'malfunction during operation',col_zh:'運作時故障'},
+{cat:'verb',en:'mark',zh:'標示；慶祝',col:'mark the anniversary',col_zh:'慶祝週年'},
+{cat:'verb',en:'meet',zh:'達到；滿足',col:'meet the deadline',col_zh:'在期限前完成'},
+{cat:'verb',en:'notify',zh:'通知',col:'notify customers of changes',col_zh:'通知顧客變更事項'},
+{cat:'verb',en:'obtain',zh:'取得',col:'obtain approval',col_zh:'取得批准'},
+{cat:'verb',en:'oversee',zh:'監管',col:'oversee daily operations',col_zh:'監管日常營運'},
+{cat:'verb',en:'participate',zh:'參加',col:'participate in the meeting',col_zh:'參加會議'},
+{cat:'verb',en:'perform',zh:'執行',col:'perform maintenance',col_zh:'進行維修'},
+{cat:'verb',en:'postpone',zh:'延後',col:'postpone the event',col_zh:'延後活動'},
+{cat:'verb',en:'process',zh:'處理',col:'process an order',col_zh:'處理訂單'},
+{cat:'verb',en:'prohibit',zh:'禁止',col:'prohibit smoking',col_zh:'禁止吸菸'},
+{cat:'verb',en:'provide',zh:'提供',col:'provide support to customers',col_zh:'向顧客提供支援'},
+{cat:'verb',en:'recall',zh:'回想起；召回',col:'recall the product',col_zh:'召回產品'},
+{cat:'verb',en:'recruit',zh:'招募',col:'recruit new employees',col_zh:'招募新員工'},
+{cat:'verb',en:'redeem',zh:'兌換',col:'redeem a coupon',col_zh:'兌換優惠券'},
+{cat:'verb',en:'reduce',zh:'減少',col:'reduce costs',col_zh:'降低成本'},
+{cat:'verb',en:'refrain',zh:'克制；避免',col:'refrain from making noise',col_zh:'避免製造噪音'},
+{cat:'verb',en:'reimburse',zh:'報銷；償還',col:'reimburse travel expenses',col_zh:'報銷旅遊費'},
+{cat:'verb',en:'relocate',zh:'遷移；搬遷',col:'relocate to a new location',col_zh:'搬遷到新的地點'},
+{cat:'verb',en:'renew',zh:'更新；續約',col:'renew the subscription',col_zh:'續訂'},
+{cat:'verb',en:'require',zh:'需要',col:'require additional training',col_zh:'需要額外訓練'},
+{cat:'verb',en:'resume',zh:'恢復',col:'resume operations',col_zh:'恢復營運'},
+{cat:'verb',en:'retain',zh:'保留；留住',col:'retain customers',col_zh:'留住顧客'},
+{cat:'verb',en:'retrieve',zh:'取回',col:'retrieve the information',col_zh:'取回資訊'},
+{cat:'verb',en:'revise',zh:'修訂',col:'revise the proposal',col_zh:'修訂提案'},
+{cat:'verb',en:'secure',zh:'獲得；確保',col:'secure funding',col_zh:'取得資金'},
+{cat:'verb',en:'solicit',zh:'徵求',col:'solicit feedback',col_zh:'徵求意見'},
+{cat:'verb',en:'specialize',zh:'專攻',col:'specialize in marketing',col_zh:'專攻行銷'},
+{cat:'verb',en:'streamline',zh:'精簡；提高效率',col:'streamline operations',col_zh:'簡化營運流程'},
+{cat:'verb',en:'submit',zh:'提交',col:'submit a report',col_zh:'提交報告'},
+{cat:'verb',en:'tailor',zh:'量身打造',col:'tailor services to customers',col_zh:'為顧客量身打造服務'},
+{cat:'verb',en:'undergo',zh:'經歷；接受',col:'undergo training',col_zh:'接受訓練'},
+{cat:'verb',en:'vacate',zh:'騰出；搬離',col:'vacate the building',col_zh:'搬離建築物'},
+{cat:'verb',en:'verify',zh:'確認；核實',col:'verify the information',col_zh:'確認資訊'},
+{cat:'verb',en:'waive',zh:'免除',col:'waive the fee',col_zh:'免除費用'},
+{cat:'adv',en:'absolutely',zh:'完全地',col:'absolutely necessary',col_zh:'絕對必要'},
+{cat:'adv',en:'accurately',zh:'精確地',col:'accurately predict sales',col_zh:'精準預測銷售'},
+{cat:'adv',en:'accordingly',zh:'因此；相應地',col:'act accordingly',col_zh:'相應採取行動'},
+{cat:'adv',en:'altogether',zh:'總共；完全地',col:'altogether different',col_zh:'完全不同的'},
+{cat:'adv',en:'approximately',zh:'大約',col:'approximately 20 employees',col_zh:'大約20位員工'},
+{cat:'adv',en:'closely',zh:'密切地',col:'work closely with',col_zh:'與...密切合作'},
+{cat:'adv',en:'considerably',zh:'相當地；大幅地',col:'increase considerably',col_zh:'大幅增加'},
+{cat:'adv',en:'consistently',zh:'持續地；一貫地',col:'perform consistently',col_zh:'表現穩定'},
+{cat:'adv',en:'conveniently',zh:'方便地',col:'conveniently located',col_zh:'地點方便'},
+{cat:'adv',en:'cordially',zh:'誠摯地',col:'cordially invited',col_zh:'誠摯邀請'},
+{cat:'adv',en:'currently',zh:'目前',col:'currently available',col_zh:'目前可取得'},
+{cat:'adv',en:'directly',zh:'直接地',col:'report directly to',col_zh:'直接向...報告'},
+{cat:'adv',en:'each',zh:'各自地',col:'The tickets were $30 each.',col_zh:'每張票30美元'},
+{cat:'adv',en:'efficiently',zh:'有效率地',col:'operate efficiently',col_zh:'有效率地運作'},
+{cat:'adv',en:'evenly',zh:'平均地；均勻地',col:'evenly distributed',col_zh:'平均分配'},
+{cat:'adv',en:'entirely',zh:'完全地',col:'entirely dependent on',col_zh:'完全依賴於'},
+{cat:'adv',en:'exactly',zh:'正確地；恰好地',col:'exactly the same',col_zh:'完全相同'},
+{cat:'adv',en:'exclusively',zh:'專門地；獨家地',col:'available exclusively online',col_zh:'僅在網路上提供'},
+{cat:'adv',en:'extremely',zh:'極度地',col:'extremely satisfied',col_zh:'非常滿意'},
+{cat:'adv',en:'eventually',zh:'最終',col:'eventually approved',col_zh:'最終獲准'},
+{cat:'adv',en:'firmly',zh:'堅定地',col:'firmly believe',col_zh:'堅信'},
+{cat:'adv',en:'frequently',zh:'頻繁地',col:'frequently asked questions',col_zh:'常見問題'},
+{cat:'adv',en:'generally',zh:'一般而言',col:'generally accepted',col_zh:'普遍接受'},
+{cat:'adv',en:'heavily',zh:'大量地；嚴重地',col:'heavily damaged',col_zh:'嚴重受損'},
+{cat:'adv',en:'immediately',zh:'立即地；緊接地',col:'immediately next to the station',col_zh:'緊鄰車站'},
+{cat:'adv',en:'increasingly',zh:'越來越',col:'increasingly popular',col_zh:'越來越受歡迎'},
+{cat:'adv',en:'initially',zh:'起初',col:'initially planned',col_zh:'最初規劃的'},
+{cat:'adv',en:'largely',zh:'大部分地',col:'largely responsible for',col_zh:'主要負責'},
+{cat:'adv',en:'mainly',zh:'主要地；大多',col:'mainly due to',col_zh:'主要是因為'},
+{cat:'adv',en:'nearly',zh:'幾乎',col:'nearly finished',col_zh:'幾乎快完成了'},
+{cat:'adv',en:'necessarily',zh:'必然地',col:'not necessarily true',col_zh:'不一定正確'},
+{cat:'adv',en:'noticeably',zh:'明顯地',col:'noticeably improved',col_zh:'明顯改善'},
+{cat:'adv',en:'particularly',zh:'特別地',col:'particularly useful',col_zh:'特別有用'},
+{cat:'adv',en:'previously',zh:'先前地',col:'previously mentioned',col_zh:'先前提到的'},
+{cat:'adv',en:'promptly',zh:'迅速地',col:'respond promptly',col_zh:'迅速回覆'},
+{cat:'adv',en:'randomly',zh:'隨機地',col:'randomly selected',col_zh:'隨機挑選'},
+{cat:'adv',en:'reasonably',zh:'合理地',col:'reasonably priced',col_zh:'價格合理'},
+{cat:'adv',en:'recently',zh:'最近',col:'recently launched',col_zh:'最近推出'},
+{cat:'adv',en:'regularly',zh:'定期地',col:'regularly updated',col_zh:'定期更新'},
+{cat:'adv',en:'relatively',zh:'相對地',col:'relatively low cost',col_zh:'相對低成本'},
+{cat:'adv',en:'shortly',zh:'不久後',col:'shortly thereafter',col_zh:'不久之後'},
+{cat:'adv',en:'significantly',zh:'顯著地',col:'increase significantly',col_zh:'顯著增加'},
+{cat:'adv',en:'simply',zh:'簡單地；只要',col:'simply by ordering online',col_zh:'只要透過網路下單'},
+{cat:'adv',en:'simultaneously',zh:'同時地',col:'operate simultaneously',col_zh:'同時運作'},
+{cat:'adv',en:'solely',zh:'僅僅；單獨地',col:'solely responsible for',col_zh:'全權負責'},
+{cat:'adv',en:'thoroughly',zh:'徹底地',col:'thoroughly inspect',col_zh:'徹底檢查'},
+{cat:'adv',en:'unanimously',zh:'一致地',col:'unanimously approved',col_zh:'一致通過'},
+{cat:'adv',en:'virtually',zh:'幾乎；實際上',col:'virtually impossible',col_zh:'幾乎不可能'},
+{cat:'adv',en:'widely',zh:'廣泛地',col:'widely recognized',col_zh:'被廣泛認可的'},
+];
+
+// ── Speech Synthesis ──
+const synth = window.speechSynthesis;
+let enVoice = null;
+let activeSpeakBtn = null;
+
+function loadVoices() {
+  const voices = synth.getVoices();
+  enVoice = voices.find(v => v.lang === 'en-US' && /Samantha|Alex|Karen|Daniel/.test(v.name))
+    || voices.find(v => v.lang === 'en-US')
+    || voices.find(v => v.lang.startsWith('en'))
+    || null;
+}
+loadVoices();
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+
+function speakWord(word, btn) {
+  if (!synth) return;
+  synth.cancel();
+  if (activeSpeakBtn) activeSpeakBtn.classList.remove('speaking');
+  const u = new SpeechSynthesisUtterance(word);
+  if (enVoice) u.voice = enVoice;
+  u.lang = 'en-US';
+  u.rate = 0.82;
+  u.pitch = 1;
+  if (btn) { btn.classList.add('speaking'); activeSpeakBtn = btn; }
+  u.onend = () => { if (btn) btn.classList.remove('speaking'); if (activeSpeakBtn === btn) activeSpeakBtn = null; };
+  u.onerror = () => { if (btn) btn.classList.remove('speaking'); if (activeSpeakBtn === btn) activeSpeakBtn = null; };
+  synth.speak(u);
+}
+
+function speakCurrent() {
+  const w = queue[curIdx];
+  if (!w) return;
+  const btn = isFlipped
+    ? document.getElementById('speak-btn-back')
+    : document.getElementById('speak-btn-front');
+  speakWord(w.en, btn);
+}
+
+function autoSpeak() {
+  if (document.getElementById('auto-speak-toggle').checked) {
+    setTimeout(() => speakCurrent(), 320);
+  }
+}
+
+// ── App state ──
+let currentCat = 'all', mode = 'en2zh', doShuffle = false, onlyReview = false;
+let deck = [], queue = [], curIdx = 0, isFlipped = false;
+let sessionEasy = 0, sessionHard = 0;
+const SK = 'toeic_known_v2';
+
+function getKnown() { try { return JSON.parse(localStorage.getItem(SK)||'{}'); } catch { return {}; } }
+function setKnown(k) { localStorage.setItem(SK, JSON.stringify(k)); }
+function markKnown(w, v) { const k=getKnown(); k[w]=v; setKnown(k); }
+function isKnown(w) { return !!getKnown()[w]; }
+function knownCount() { return Object.values(getKnown()).filter(Boolean).length; }
+function badgeClass(c) { return {noun:'badge-noun',adj:'badge-adj',verb:'badge-verb',adv:'badge-adv'}[c]; }
+function catLabel(c) { return {noun:'名詞',adj:'形容詞',verb:'動詞',adv:'副詞'}[c]; }
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  currentCat = t.dataset.cat;
+  renderHome();
+}));
+
+function toggleMode() {
+  mode = mode === 'en2zh' ? 'zh2en' : 'en2zh';
+  document.getElementById('mode-btn').textContent = mode === 'en2zh' ? '🔄 英 → 中' : '🔄 中 → 英';
+}
+function toggleShuffle() {
+  doShuffle = !doShuffle;
+  document.getElementById('shuffle-btn').classList.toggle('active', doShuffle);
+}
+function toggleReviewOnly() {
+  onlyReview = !onlyReview;
+  document.getElementById('review-btn').classList.toggle('active', onlyReview);
+}
+
+function buildDeck() {
+  let base = VOCAB.filter(w => currentCat === 'all' || w.cat === currentCat);
+  if (onlyReview) base = base.filter(w => !isKnown(w.en));
+  if (doShuffle) base = [...base].sort(() => Math.random() - .5);
+  return base;
+}
+
+function renderCard() {
+  const w = queue[curIdx];
+  if (!w) return;
+  isFlipped = false;
+  document.getElementById('flip-inner').classList.remove('flipped');
+  document.getElementById('rating-btns').classList.add('hidden');
+  const ipa = IPA[w.en] || '';
+  ['front-badge','back-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = `word-type-badge ${badgeClass(w.cat)}`;
+    el.textContent = catLabel(w.cat);
+  });
+  if (mode === 'en2zh') {
+    document.getElementById('front-word').textContent = w.en;
+    document.getElementById('front-word').className = 'card-word';
+    document.getElementById('front-hint').textContent = '';
+    document.getElementById('front-phonetic').textContent = ipa;
+    document.getElementById('back-meaning').textContent = w.zh;
+    document.getElementById('back-word').textContent = w.en;
+    document.getElementById('back-phonetic').textContent = ipa;
+  } else {
+    document.getElementById('front-word').textContent = w.zh;
+    document.getElementById('front-word').className = 'card-word zh';
+    document.getElementById('front-hint').textContent = catLabel(w.cat);
+    document.getElementById('front-phonetic').textContent = '';
+    document.getElementById('back-meaning').textContent = w.en;
+    document.getElementById('back-word').textContent = w.zh;
+    document.getElementById('back-phonetic').textContent = ipa;
+  }
+  document.getElementById('back-colloc-en').textContent = w.col;
+  document.getElementById('back-colloc-zh').textContent = w.col_zh;
+  document.getElementById('card-cur').textContent = curIdx + 1;
+  document.getElementById('card-total').textContent = deck.length;
+  document.getElementById('card-left').textContent = queue.length - curIdx;
+  document.getElementById('progress-fill').style.width = Math.round(curIdx / Math.max(deck.length,1) * 100) + '%';
+  autoSpeak();
+}
+
+function flipCard() {
+  if (isFlipped) return;
+  isFlipped = true;
+  document.getElementById('flip-inner').classList.add('flipped');
+  document.getElementById('rating-btns').classList.remove('hidden');
+}
+
+function rateCard(easy) {
+  const w = queue[curIdx];
+  if (easy) { sessionEasy++; markKnown(w.en, true); curIdx++; }
+  else {
+    sessionHard++; markKnown(w.en, false);
+    const at = Math.min(curIdx + 3 + Math.floor(Math.random()*3), queue.length);
+    queue.splice(at, 0, w); curIdx++;
+  }
+  updateKnownCount();
+  if (curIdx >= queue.length) showComplete(); else renderCard();
+}
+
+function updateKnownCount() {
+  document.getElementById('known-count').textContent = knownCount();
+}
+
+function startStudy() {
+  deck = buildDeck();
+  if (!deck.length) { alert('此分類沒有待學習的單字！'); return; }
+  queue = [...deck]; curIdx = 0; sessionEasy = 0; sessionHard = 0;
+  document.getElementById('home-area').style.display = 'none';
+  document.getElementById('complete-area').classList.remove('visible');
+  document.getElementById('study-area').classList.add('visible');
+  renderCard();
+}
+
+function exitStudy() {
+  synth.cancel();
+  document.getElementById('study-area').classList.remove('visible');
+  document.getElementById('complete-area').classList.remove('visible');
+  document.getElementById('home-area').style.display = '';
+  renderHome();
+}
+
+function showComplete() {
+  synth.cancel();
+  document.getElementById('study-area').classList.remove('visible');
+  document.getElementById('complete-area').classList.add('visible');
+  const total = sessionEasy + sessionHard;
+  document.getElementById('stat-easy').textContent = sessionEasy;
+  document.getElementById('stat-hard').textContent = sessionHard;
+  document.getElementById('stat-acc').textContent = total > 0 ? Math.round(sessionEasy/total*100)+'%' : '—';
+}
+
+function restartSession() { startStudy(); }
+
+document.addEventListener('keydown', e => {
+  const inStudy = document.getElementById('study-area').classList.contains('visible');
+  if (!inStudy) return;
+  if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+  if (e.code === 'ArrowRight' && isFlipped) rateCard(true);
+  if (e.code === 'ArrowLeft' && isFlipped) rateCard(false);
+  if (e.code === 'KeyR') speakCurrent();
+});
+
+function renderHome() {
+  updateKnownCount();
+  const home = document.getElementById('home-area');
+  const known = getKnown();
+  const cats = currentCat === 'all'
+    ? [{key:'noun',label:'常考名詞'},{key:'adj',label:'常考形容詞'},{key:'verb',label:'常考動詞'},{key:'adv',label:'常考副詞'}]
+    : [{key:currentCat,label:{noun:'常考名詞',adj:'常考形容詞',verb:'常考動詞',adv:'常考副詞'}[currentCat]}];
+
+  home.innerHTML = cats.map(({key,label}) => {
+    const words = VOCAB.filter(w => w.cat === key);
+    const knownN = words.filter(w => known[w.en]).length;
+    const items = words.map((w,i) => {
+      const ipa = IPA[w.en] || '';
+      const safeWord = w.en.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return `<div class="word-card ${known[w.en]?'known':''}">
+        <div class="wc-num">${i+1}</div>
+        <div class="wc-body">
+          <div class="wc-en-row">
+            <span class="wc-en">${w.en}</span>
+            <span class="word-type-badge ${badgeClass(w.cat)}" style="font-size:10px">${catLabel(w.cat)}</span>
+          </div>
+          ${ipa ? `<div class="wc-phonetic">${ipa}</div>` : ''}
+          <div class="wc-zh">${w.zh}</div>
+          <div class="wc-colloc"><b>${w.col}</b> — ${w.col_zh}</div>
+        </div>
+        <button class="wc-speak" onclick="speakWord('${safeWord}',this)" title="朗讀">🔊</button>
+        ${known[w.en]?'<div class="known-dot"></div>':''}
+      </div>`;
+    }).join('');
+    return `<div class="section-header">${label}<span class="count">已掌握 ${knownN} / ${words.length}</span></div>
+      <div class="list-grid">${items}</div>`;
+  }).join('');
+}
+
+renderHome();
+updateKnownCount();
+
+// ══════════════════════════════════════════
+// QUIZ MODE
+// ══════════════════════════════════════════
+
+// Pre-written TOEIC Part 5 style sentences
+// Format: word -> [sentence_with_blank, explanation]
+const SENT = {
+  access:["Please use your keycard to gain _____ to the restricted area.","access (n.) 進入許可、使用權"],
+  accommodation:["The company will provide _____ for all visiting delegates at a nearby hotel.","accommodation (n.) 住宿"],
+  adjustment:["We will need to make a few minor _____ to the budget before it is approved.","adjustment (n.) 調整"],
+  admission:["The museum charges an _____ fee of $10 for adults and $5 for children.","admission (n.) 入場；入場費"],
+  agenda:["Please review the _____ for tomorrow's board meeting before you arrive.","agenda (n.) 議程"],
+  agreement:["Both parties signed a formal _____ to proceed with the partnership.","agreement (n.) 協議、合約"],
+  allowance:["All sales representatives receive a monthly travel _____ of $200.","allowance (n.) 津貼、補貼"],
+  analysis:["A detailed _____ of customer data revealed several important trends.","analysis (n.) 分析"],
+  applicant:["Each _____ will be notified of the interview outcome within two weeks.","applicant (n.) 申請者、求職者"],
+  appraisal:["Your annual performance _____ is scheduled for the last week of December.","appraisal (n.) 評估、考核"],
+  authorization:["Any purchase over $1,000 requires written _____ from the finance manager.","authorization (n.) 授權、批准"],
+  availability:["Please confirm the _____ of the conference room before sending the invitation.","availability (n.) 可用性"],
+  balance:["The outstanding _____ on your account must be settled within 30 days.","balance (n.) 餘額"],
+  brochure:["Please pick up a product _____ at the reception desk for more information.","brochure (n.) 小冊子、型錄"],
+  capacity:["Due to high demand, the factory is currently operating at full _____.","capacity (n.) 容量、產能"],
+  commitment:["The CEO expressed the company's _____ to reducing its carbon footprint.","commitment (n.) 承諾、投入"],
+  component:["This chip is a critical _____ of the new processor design.","component (n.) 零件、組成部分"],
+  coverage:["All permanent employees are entitled to full medical insurance _____.","coverage (n.) 保險範圍"],
+  directory:["You can find any employee's extension number in the online staff _____.","directory (n.) 通訊錄"],
+  estimate:["The contractor will provide a cost _____ for the renovation work by Friday.","estimate (n.) 估價、估計"],
+  evaluation:["A formal performance _____ will determine your eligibility for a promotion.","evaluation (n.) 評估"],
+  expertise:["The firm was selected for its _____ in international tax regulations.","expertise (n.) 專業知識"],
+  facility:["The new production _____ is expected to be fully operational by the third quarter.","facility (n.) 設施、廠房"],
+  feedback:["The management team welcomed _____ from employees on the new dress code policy.","feedback (n.) 意見回饋"],
+  invoice:["Please attach the original _____ when submitting your expense reimbursement form.","invoice (n.) 發票、帳單"],
+  itinerary:["The travel agent prepared a detailed _____ for the executive's five-day business trip.","itinerary (n.) 行程表"],
+  maintenance:["Regular _____ of production equipment helps prevent unexpected and costly breakdowns.","maintenance (n.) 維修、保養"],
+  modification:["A small _____ was made to the original contract terms before both parties signed.","modification (n.) 修改"],
+  negotiation:["The salary _____ between the union and management lasted several weeks.","negotiation (n.) 協商、談判"],
+  objective:["The primary _____ of this initiative is to increase customer retention by 15%.","objective (n.) 目標"],
+  orientation:["All new hires are required to attend a two-day company _____ before starting work.","orientation (n.) 新人訓練"],
+  priority:["Addressing safety concerns in the workplace is our top _____ this quarter.","priority (n.) 優先事項"],
+  proceeds:["All _____ from the charity auction will be donated to local schools.","proceeds (n.) 收益、所得"],
+  receipt:["Please keep your purchase _____ as you may need it for a future refund.","receipt (n.) 收據"],
+  refund:["Customers are entitled to a full _____ if the item is returned within 14 days.","refund (n.) 退款"],
+  reminder:["This is a friendly _____ that all expense reports are due by this Friday.","reminder (n.) 提醒"],
+  renovation:["The office _____ is scheduled to be completed before the end of the quarter.","renovation (n.) 翻修、裝修"],
+  requirement:["A minimum of five years' experience is a basic _____ for this management position.","requirement (n.) 要求、條件"],
+  reservation:["I would like to make a _____ for a table for four at 7 p.m.","reservation (n.) 預約"],
+  revenue:["The company reported a 12% increase in annual _____ compared to last year.","revenue (n.) 收入、營收"],
+  subscription:["Your annual _____ to the business journal will be renewed automatically.","subscription (n.) 訂閱"],
+  supervisor:["Any workplace concerns should be reported to your immediate _____ promptly.","supervisor (n.) 主管"],
+  variety:["We offer a wide _____ of payment options to suit all customer needs.","variety (n.) 多樣性、種類"],
+  venue:["The annual awards ceremony will be held at a prestigious downtown _____.","venue (n.) 場地"],
+  warranty:["The laptop comes with a two-year manufacturer's _____ covering all hardware defects.","warranty (n.) 保固"],
+  affordable:["The new supplier offers materials at a more _____ price than our current vendor.","affordable (adj.) 負擔得起的"],
+  annual:["All employees will receive their _____ performance review during the last week of December.","annual (adj.) 年度的"],
+  beneficial:["The new flexible work arrangement has proven _____ to both staff and management.","beneficial (adj.) 有益的"],
+  capable:["We are looking for a _____ leader who can manage a team of 20 professionals.","capable (adj.) 有能力的"],
+  certified:["All our financial advisors are _____ professionals with over ten years of experience.","certified (adj.) 經認證的"],
+  complimentary:["Hotel guests enjoy a _____ breakfast buffet each morning from 7 to 10 a.m.","complimentary (adj.) 免費贈送的"],
+  competitive:["The company offers a _____ salary package to attract the best candidates.","competitive (adj.) 有競爭力的"],
+  comprehensive:["The annual report includes a _____ overview of the company's financial performance.","comprehensive (adj.) 全面的"],
+  confidential:["All personnel salary records are strictly _____ and must not be shared.","confidential (adj.) 機密的"],
+  consecutive:["The sales team achieved record figures for three _____ quarters in a row.","consecutive (adj.) 連續的"],
+  designated:["Vehicles must be parked only in _____ areas to keep emergency exits clear.","designated (adj.) 指定的"],
+  durable:["These storage containers are made of _____ materials suitable for outdoor use.","durable (adj.) 耐用的"],
+  effective:["The updated refund policy will be _____ starting from the first of next month.","effective (adj.) 生效的、有效的"],
+  efficient:["The new automated system makes order processing far more _____ and accurate.","efficient (adj.) 有效率的"],
+  eligible:["Only employees who have worked for more than one year are _____ for the bonus.","eligible (adj.) 有資格的"],
+  essential:["Strong communication skills are _____ for anyone in a customer-facing role.","essential (adj.) 必要的"],
+  extensive:["The new regional director brings _____ experience in supply chain management.","extensive (adj.) 豐富的、廣泛的"],
+  flexible:["This position offers _____ working hours to help employees maintain a healthy work-life balance.","flexible (adj.) 彈性的"],
+  mandatory:["Attendance at the annual fire safety training session is _____ for all staff.","mandatory (adj.) 強制性的"],
+  mutual:["The joint venture agreement was reached by _____ consent from both companies.","mutual (adj.) 相互的"],
+  outstanding:["There is an _____ balance of $3,500 on your account that requires immediate settlement.","outstanding (adj.) 未付的；傑出的"],
+  permanent:["After the six-month probationary period, the employee will be offered a _____ contract.","permanent (adj.) 永久的"],
+  preliminary:["The _____ findings suggest the new product will be well received by consumers.","preliminary (adj.) 初步的"],
+  promising:["Several _____ candidates have been shortlisted for the second round of interviews.","promising (adj.) 有前途的"],
+  sufficient:["Please ensure there are _____ refreshments available for all conference attendees.","sufficient (adj.) 足夠的"],
+  tentative:["The _____ launch date for the new product line has been set for March 15th.","tentative (adj.) 暫定的"],
+  thorough:["The external auditors conducted a _____ review of all the company's financial records.","thorough (adj.) 徹底的"],
+  timely:["We greatly appreciate your _____ response to our urgent customer service request.","timely (adj.) 及時的"],
+  upcoming:["All staff are invited to attend the _____ company retreat scheduled for next month.","upcoming (adj.) 即將到來的"],
+  acquire:["The company plans to _____ a smaller competitor in order to expand its market share.","acquire (v.) 取得、收購"],
+  allocate:["The department head will _____ project responsibilities based on each team member's strengths.","allocate (v.) 分配"],
+  anticipate:["We _____ strong demand for the new product line during the upcoming holiday season.","anticipate (v.) 預期"],
+  approve:["The board of directors will _____ the revised annual budget at Friday's general meeting.","approve (v.) 核准"],
+  arrange:["Could you please _____ ground transportation for the visiting executives from the airport?","arrange (v.) 安排"],
+  assign:["The project manager will _____ specific roles and deadlines to each team member.","assign (v.) 指派"],
+  attend:["All full-time employees are expected to _____ the annual general meeting next Thursday.","attend (v.) 出席、參加"],
+  authorize:["Only the chief financial officer can _____ any payment that exceeds $10,000.","authorize (v.) 授權"],
+  collaborate:["The marketing and design teams will _____ closely on the upcoming product launch campaign.","collaborate (v.) 合作"],
+  compensate:["The airline agreed to _____ affected passengers with a full ticket refund and meal vouchers.","compensate (v.) 補償"],
+  comply:["All vendors and suppliers must _____ with our strict quality and safety standards.","comply (v.) 遵守"],
+  confirm:["Please _____ your attendance at the training session by replying to this email before Wednesday.","confirm (v.) 確認"],
+  distribute:["Volunteers will _____ promotional materials to attendees at the entrance of the trade fair.","distribute (v.) 分發"],
+  enhance:["The renovation project is expected to greatly _____ the overall working environment.","enhance (v.) 提升、改善"],
+  exceed:["This quarter's sales figures _____ last year's results by a record-breaking 25%.","exceed (v.) 超過"],
+  expand:["The board has approved a plan to _____ operations into three new international markets.","expand (v.) 擴展"],
+  expedite:["We need to _____ the shipment to ensure the goods arrive before the client's deadline.","expedite (v.) 加快"],
+  extend:["The client has requested to _____ the project completion deadline by an additional two weeks.","extend (v.) 延長"],
+  facilitate:["The new online platform will _____ better communication and collaboration between remote teams.","facilitate (v.) 促進"],
+  implement:["The IT department will _____ the new enterprise security system starting next Monday.","implement (v.) 實施"],
+  launch:["The company will officially _____ its new product line at the international trade show.","launch (v.) 推出、發起"],
+  notify:["Please _____ your direct supervisor at least two weeks in advance before taking annual leave.","notify (v.) 通知"],
+  obtain:["You must _____ written approval from the department head before proceeding with any purchase.","obtain (v.) 取得"],
+  oversee:["The regional director will _____ all branch operations throughout the restructuring period.","oversee (v.) 監管"],
+  participate:["All employees are strongly encouraged to _____ in the company's annual wellness program.","participate (v.) 參加"],
+  postpone:["The quarterly review meeting has been _____ to next week due to the public holiday.","postpone (v.) 延後"],
+  prohibit:["Company policy strictly _____ the use of personal mobile devices during working hours.","prohibit (v.) 禁止"],
+  provide:["The workshop will _____ participants with practical skills they can apply immediately on the job.","provide (v.) 提供"],
+  recruit:["We are actively _____ experienced engineers to join our expanding research and development team.","recruit (v.) 招募"],
+  reduce:["The new automated system is expected to _____ overall processing time by at least 30%.","reduce (v.) 減少"],
+  reimburse:["Please submit all original receipts to the finance department, and they will _____ your expenses.","reimburse (v.) 報銷、償還"],
+  relocate:["The company has decided to _____ its headquarters to a larger office complex downtown.","relocate (v.) 搬遷"],
+  renew:["Don't forget to _____ your professional association membership before it expires at year's end.","renew (v.) 更新、續約"],
+  require:["This senior management position _____ a minimum of seven years of relevant industry experience.","require (v.) 需要"],
+  retain:["Offering strong career development opportunities is one of the best ways to _____ talented staff.","retain (v.) 留住"],
+  revise:["Could you please _____ the quarterly report to reflect the most recently updated figures?","revise (v.) 修訂"],
+  submit:["All completed application forms must be _____ to HR by the closing date of May 31st.","submit (v.) 提交"],
+  undergo:["All new employees are required to _____ a comprehensive background check before their start date.","undergo (v.) 接受、經歷"],
+  verify:["Please _____ that your contact information in the company system is accurate and up to date.","verify (v.) 確認、核實"],
+  approximately:["The entire renovation project is expected to take _____ six months to complete.","approximately (adv.) 大約"],
+  consistently:["This team member has _____ exceeded targets and delivered outstanding results all year.","consistently (adv.) 持續地、一貫地"],
+  currently:["The senior analyst position is _____ open, and we are actively accepting applications.","currently (adv.) 目前"],
+  efficiently:["The upgraded software allows employees to process customer orders more _____ than before.","efficiently (adv.) 有效率地"],
+  immediately:["If you notice any safety hazards on the premises, please report them _____ to management.","immediately (adv.) 立即地"],
+  increasingly:["Remote and hybrid work arrangements are becoming _____ common across the industry.","increasingly (adv.) 越來越"],
+  particularly:["Customer satisfaction scores were _____ high in the Asia-Pacific region this quarter.","particularly (adv.) 特別地"],
+  previously:["The new operations director _____ served as head of logistics at a Fortune 500 company.","previously (adv.) 先前"],
+  promptly:["All customer complaints and inquiries must be addressed _____ within 24 hours of receipt.","promptly (adv.) 迅速地"],
+  significantly:["Revenue has _____ increased following the launch of the company's new digital marketing campaign.","significantly (adv.) 顯著地"],
+  simultaneously:["The software update will be deployed _____ across all regional offices to minimize disruption.","simultaneously (adv.) 同時地"],
+  recently:["The company has _____ introduced a new employee wellness program to improve workplace well-being.","recently (adv.) 最近"],
+};
+
+// Quiz state
+let quizSettings = { count: 20, cat: 'all', type: 'mix' };
+let quizQuestions = [];
+let quizIdx = 0;
+let quizCorrect = 0;
+let quizWrong = [];
+let quizAnswered = false;
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Setup option toggles
+document.querySelectorAll('.setup-options').forEach(group => {
+  group.addEventListener('click', e => {
+    const btn = e.target.closest('.setup-opt');
+    if (!btn) return;
+    group.querySelectorAll('.setup-opt').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const key = group.id === 'opt-count' ? 'count' : group.id === 'opt-cat' ? 'cat' : 'type';
+    quizSettings[key] = key === 'count' ? parseInt(btn.dataset.val) : btn.dataset.val;
+  });
+});
+
+function openQuiz() {
+  document.getElementById('home-area').style.display = 'none';
+  document.getElementById('study-area').classList.remove('visible');
+  document.getElementById('complete-area').classList.remove('visible');
+  document.getElementById('quiz-area').classList.add('visible');
+  document.getElementById('quiz-setup').style.display = '';
+  document.getElementById('quiz-question').style.display = 'none';
+  document.getElementById('quiz-results').style.display = 'none';
+}
+
+function exitQuiz() {
+  synth.cancel();
+  document.getElementById('quiz-area').classList.remove('visible');
+  document.getElementById('home-area').style.display = '';
+  renderHome();
+}
+
+function buildQuizQuestions(count, cat, type) {
+  let pool = shuffleArr(VOCAB.filter(w => cat === 'all' || w.cat === cat));
+  pool = pool.slice(0, Math.min(count, pool.length));
+
+  return pool.map(word => {
+    // Choose question type
+    let qtype = type;
+    if (type === 'mix') {
+      const hasSent = !!SENT[word.en];
+      const roll = Math.random();
+      if (hasSent && roll < 0.5) qtype = 'sentence';
+      else if (roll < 0.7) qtype = 'collocation';
+      else if (roll < 0.85) qtype = 'meaning';
+      else qtype = 'reverse';
+    }
+    if (qtype === 'sentence' && !SENT[word.en]) qtype = 'meaning';
+
+    // Get 3 distractors (same category)
+    const distractors = shuffleArr(
+      VOCAB.filter(w => w.cat === word.cat && w.en !== word.en)
+    ).slice(0, 3);
+
+    return { word, qtype, distractors };
+  });
+}
+
+function startQuiz() {
+  quizQuestions = buildQuizQuestions(quizSettings.count, quizSettings.cat, quizSettings.type);
+  quizIdx = 0;
+  quizCorrect = 0;
+  quizWrong = [];
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-question').style.display = '';
+  document.getElementById('quiz-results').style.display = 'none';
+  showQuestion();
+}
+
+function showQuestion() {
+  if (quizIdx >= quizQuestions.length) { showQuizResults(); return; }
+  quizAnswered = false;
+  const q = quizQuestions[quizIdx];
+  const { word, qtype, distractors } = q;
+
+  // Header
+  document.getElementById('qq-num').textContent = quizIdx + 1;
+  document.getElementById('qq-total').textContent = quizQuestions.length;
+  document.getElementById('quiz-prog').style.width = (quizIdx / quizQuestions.length * 100) + '%';
+  const typeLabels = { sentence:'📝 句子填空 Part 5', meaning:'📖 單字意義', reverse:'🔄 中→英配對', collocation:'🔗 搭配詞' };
+  document.getElementById('qq-type-label').textContent = typeLabels[qtype];
+
+  // Build choices
+  let choices = [];
+  let correctIdx = 0;
+
+  if (qtype === 'sentence') {
+    const [sent] = SENT[word.en];
+    const sentDisplay = sent.replace('_____', '<b>_____</b>');
+    document.getElementById('qq-content').innerHTML =
+      `<div class="quiz-sentence">${sentDisplay}</div>`;
+    choices = shuffleArr([
+      { text: word.en, correct: true },
+      ...distractors.map(d => ({ text: d.en, correct: false }))
+    ]);
+  } else if (qtype === 'meaning') {
+    const ipa = IPA[word.en] || '';
+    document.getElementById('qq-content').innerHTML =
+      `<div class="quiz-word-display">${word.en}</div>
+       ${ipa ? `<div class="quiz-ipa">${ipa}</div>` : ''}
+       <div class="quiz-hint" style="margin-top:8px;text-align:center">${catLabel(word.cat)} — 請選出正確的中文意思</div>`;
+    choices = shuffleArr([
+      { text: word.zh, correct: true },
+      ...distractors.map(d => ({ text: d.zh, correct: false }))
+    ]);
+  } else if (qtype === 'reverse') {
+    document.getElementById('qq-content').innerHTML =
+      `<div class="quiz-word-display zh">${word.zh}</div>
+       <div class="quiz-hint" style="text-align:center;margin-top:6px">${catLabel(word.cat)} — 請選出對應的英文單字</div>`;
+    choices = shuffleArr([
+      { text: word.en, correct: true },
+      ...distractors.map(d => ({ text: d.en, correct: false }))
+    ]);
+  } else { // collocation
+    const blank = word.col.replace(word.en, '_____');
+    document.getElementById('qq-content').innerHTML =
+      `<div class="quiz-sentence">常見搭配詞：<br><b style="font-size:20px;color:var(--text)">${blank}</b><br>
+       <span style="color:var(--text-dim);font-size:14px;font-style:italic">（${word.col_zh}）</span></div>`;
+    choices = shuffleArr([
+      { text: word.en, correct: true },
+      ...distractors.map(d => ({ text: d.en, correct: false }))
+    ]);
+  }
+
+  // Render choices
+  const labels = ['A', 'B', 'C', 'D'];
+  const choicesEl = document.getElementById('qq-choices');
+  choicesEl.innerHTML = choices.map((c, i) =>
+    `<button class="quiz-choice" onclick="selectAnswer(this,${c.correct})">
+      <span class="choice-label">${labels[i]}</span>
+      <span>${c.text}</span>
+    </button>`
+  ).join('');
+
+  document.getElementById('qq-explanation').classList.remove('visible');
+  document.getElementById('btn-next').classList.remove('visible');
+}
+
+function selectAnswer(btn, isCorrect) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const q = quizQuestions[quizIdx];
+  const { word, qtype } = q;
+  const allBtns = document.querySelectorAll('.quiz-choice');
+
+  allBtns.forEach(b => {
+    b.disabled = true;
+    // Find the correct one by checking onclick attribute
+    const correct = b.getAttribute('onclick').includes('true');
+    if (correct) b.classList.add(b === btn ? 'correct' : 'revealed-correct');
+  });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    quizCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    quizWrong.push({ word, qtype });
+  }
+
+  // Explanation
+  const expEl = document.getElementById('qq-explanation');
+  const sentInfo = SENT[word.en];
+  const ipa = IPA[word.en] || '';
+  expEl.innerHTML = `
+    <b>${word.en}</b>${ipa ? ` <span style="color:var(--text-dim);font-style:italic">${ipa}</span>` : ''} — ${word.zh}<br>
+    <span class="colloc-tag">常考搭配：${word.col}</span>（${word.col_zh}）
+    ${sentInfo ? `<br><span style="color:var(--text-dim)">${sentInfo[0].replace('_____','<b style="color:var(--yellow)">'+word.en+'</b>')}</span>` : ''}
+  `;
+  expEl.classList.add('visible');
+  document.getElementById('btn-next').classList.add('visible');
+
+  // Auto-speak the correct word
+  speakWord(word.en, null);
+}
+
+function nextQuestion() {
+  quizIdx++;
+  showQuestion();
+}
+
+function showQuizResults() {
+  document.getElementById('quiz-question').style.display = 'none';
+  document.getElementById('quiz-results').style.display = '';
+  const total = quizQuestions.length;
+  const pct = Math.round(quizCorrect / total * 100);
+  const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '💪' : '📚';
+  document.getElementById('qr-emoji').textContent = emoji;
+  document.getElementById('qr-score').textContent = `${quizCorrect}/${total}`;
+  document.getElementById('qr-sub').textContent = `正確率 ${pct}%`;
+  document.getElementById('qr-correct').textContent = quizCorrect;
+  document.getElementById('qr-wrong').textContent = quizWrong.length;
+  document.getElementById('qr-pct').textContent = pct + '%';
+  document.getElementById('quiz-prog').style.width = '100%';
+
+  // Review wrong answers
+  const rev = document.getElementById('quiz-review');
+  if (quizWrong.length === 0) {
+    rev.innerHTML = '<div style="text-align:center;color:var(--green);padding:20px;font-weight:700">🎯 全部答對！太厲害了！</div>';
+  } else {
+    rev.innerHTML = `<div class="quiz-review-title">❌ 答錯的單字（${quizWrong.length} 個）— 重點複習</div>` +
+      quizWrong.map(({ word }) => {
+        const sentInfo = SENT[word.en];
+        const ipa = IPA[word.en] || '';
+        return `<div class="quiz-review-item">
+          <div class="qr-word">${word.en} ${ipa ? `<span style="font-size:12px;color:var(--text-dim);font-weight:400">${ipa}</span>` : ''}</div>
+          <div class="qr-correct">✅ ${word.zh}</div>
+          <div style="color:var(--yellow);font-size:12px;margin-top:4px;font-style:italic">${word.col} — ${word.col_zh}</div>
+          ${sentInfo ? `<div class="qr-sent">${sentInfo[0].replace('_____','【'+word.en+'】')}</div>` : ''}
+        </div>`;
+      }).join('');
+  }
+}
+
+function retryQuiz() {
+  document.getElementById('quiz-results').style.display = 'none';
+  document.getElementById('quiz-setup').style.display = '';
+}
+</script>
+</body>
+</html>
